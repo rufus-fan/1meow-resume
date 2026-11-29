@@ -2,3 +2,6 @@ __pycache__/
 *.pyc
 .DS_Store
 dist/
+
+# 本地预览用的真实照片，不随仓库发布
+assets/photo.jpg
