@@ -6,7 +6,7 @@
     python3 scripts/check_resume.py 简历/张三-示例科技.html
     python3 scripts/check_resume.py --strict 简历/张三-示例科技.html
 
-检查模板结构、工具栏、打印 CSS、可编辑块、残留示例内容、默认板块、加粗预算和早期公司条目数。
+检查模板结构、工具栏、打印 CSS、可编辑块、残留示例内容、默认板块、实习单列、加粗预算和早期公司条目数。
 这不是浏览器，不能替代打印预览；它只拦结构性错误。
 
 --strict 用于交付前：模板示例残留、占位照片、未替换标题会直接失败；
@@ -179,6 +179,36 @@ def check(path: Path, strict: bool = False) -> Result:
         r.warn("包含“个人项目”独立板块；确认用户要求拆分后再保留")
     if sections:
         r.ok("板块：" + " / ".join(sections))
+
+    # 8a. 实习必须单列：工作经历里出现实习职位，说明被并进了正式工作
+    section_blocks = []
+    for m in re.finditer(r'<section class="sec">(.*?)</section>', text, re.S):
+        h2m = re.search(
+            r'<h2\b[^>]*class="[^"]*sec-h[^"]*"[^>]*>(.*?)</h2>', m.group(1), re.S
+        )
+        if h2m:
+            section_blocks.append(
+                (re.sub(r"<[^>]+>", "", h2m.group(1)).strip(), m.group(1))
+            )
+    section_names = [name for name, _ in section_blocks]
+    work_roles = []
+    for name, block in section_blocks:
+        if name != "工作经历":
+            continue
+        for rm in re.finditer(r'<span class="role"[^>]*>(.*?)</span>', block, re.S):
+            work_roles.append(re.sub(r"<[^>]+>", "", rm.group(1)).strip())
+    intern_roles = [role for role in work_roles if "实习" in role]
+    if intern_roles:
+        r.fail(
+            "工作经历里出现实习职位（"
+            + "、".join(intern_roles[:3])
+            + "）；实习必须单列“实习经历”板块，不能并进工作经历"
+        )
+    elif "实习经历" in section_names:
+        r.ok("包含“实习经历”单列板块")
+    if "工作经历" in section_names and "实习经历" in section_names:
+        if section_names.index("实习经历") < section_names.index("工作经历"):
+            r.warn("“实习经历”排在工作经历之前；默认应放在工作经历之后、教育经历之前")
 
     # 8b. 加粗预算：只统计正文/总结里“含加粗的要点”，结构标签和小节标题不算
     bold_sections = {"个人总结", "工作经历", "项目经历", "实习经历", "个人项目"}
