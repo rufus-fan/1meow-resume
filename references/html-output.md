@@ -1,6 +1,6 @@
 # HTML 模板：只换内容，不改设计
 
-本期只有一套模板：`assets/resume-template.html`。字体、字号、行距、边距、颜色、工具栏、打印逻辑都已定稿。生成新简历时，复制模板，替换文字内容。**不改模板外壳**（CSS、工具栏、脚本、`.page`/`.bar`）；内容块可以按需增删 `section`/`article`，但要复用模板现有 class。拆分项目经历是唯一需要用户确认的板块级结构变更，且只在用户确认后做。
+本期只有一套模板：`assets/resume-template.html`。字体、字号、行距、边距、颜色、工具栏、打印逻辑都已定稿。生成新简历时，复制模板，替换文字内容。**不改模板外壳**（CSS、工具栏、脚本、`.page`/`.bar`）；内容块可以按需增删 `section`/`article`，但要复用模板现有 class。板块级结构只有“项目经历”需要用户确认；个人项目和实习固定单列，不需要确认。
 
 ## 模板里已经有什么
 
@@ -19,14 +19,16 @@
 ## 生成步骤
 
 1. 复制 `assets/resume-template.html` 到 `简历/<姓名>-<公司>.html`。
-2. 替换报头：姓名、电话、邮箱、网站、年龄/城市、照片。
-3. 替换个人总结（可选；不需要就删掉整个 `section`）。
+2. 替换报头：姓名、电话、邮箱、网站、年龄/籍贯/现居、照片。
+3. 替换个人总结（必写，2–3 行，不要删）。
 4. 替换工作经历：每段一个 `article.entry`；条目按 JD 优先级排。
-5. 替换教育经历、专业技能；不需要的板块整个删掉，不要留空标题。
-6. 处理照片（见下）。
-7. 跑 `python3 "$SKILL_DIR/scripts/check_resume.py" "$WORK_DIR/简历/<姓名>-<公司>.html"`。
-8. 用浏览器打开，检查编辑和打印。
-9. 交付，并说明怎么编辑、怎么导出 PDF。
+5. 有个人项目时，新建“个人项目” `section`，放在工作经历之后：每个项目一个 `article.entry`，1–2 条要点。
+6. 有实习时，新建“实习经历” `section`，放在个人项目之后（应届无正式工作时放最前）：每个实习一个 `article.entry`，1 条要点。
+7. 替换教育经历、专业技能；不需要的板块整个删掉，不要留空标题。
+8. 处理照片（见下）。
+9. 跑 `python3 "$SKILL_DIR/scripts/check_resume.py" "$WORK_DIR/简历/<姓名>-<公司>.html"`。
+10. 用浏览器打开，检查编辑和打印。
+11. 交付，并说明怎么编辑、怎么导出 PDF。
 
 不要从空白 HTML 重写，也不要把旧版模板的 CSS/JS 拼进来。模板里的脚本和样式是一个整体，改动一处就可能破坏保存、撤销或打印。
 
@@ -38,7 +40,7 @@
 <header class="masthead">
   <div class="who">
     <div class="name edit" contenteditable="true">姓名</div>
-    <div class="contact edit" contenteditable="true"><span class="tel">电话 <span class="nw">13800000000</span></span> · 邮箱 name@example.com · 个人网站 example.com<br><span class="nw">30 岁</span> · 现居城市</div>
+    <div class="contact edit" contenteditable="true"><span class="tel">电话 <span class="nw">13800000000</span></span> · 邮箱 name@example.com · 个人网站 example.com<br><span class="nw">30 岁</span> · 籍贯城市 · 现居城市</div>
   </div>
   <img class="photo" src="assets/photo.jpg" alt="个人照片">
 </header>
@@ -46,7 +48,7 @@
 
 - 联系方式里用 `<br>` 分行；不要新建段落。
 - 电话、年龄等短数字用 `.nw` 包住，避免换行拆开。
-- 没有照片时删掉 `<img>`；有照片时保留，并在输出目录放 `assets/photo.jpg`。
+- 没有照片时删掉 `<img>`，不要保留占位图；有照片时保留，并在输出目录放 `assets/photo.jpg`。
 
 ### 小节
 
@@ -84,12 +86,14 @@
 
 ## 照片
 
-模板里是一张内嵌的占位图（数据 URI），不会引用外部文件。生成时三选一：
+模板里是一张内嵌的占位图（数据 URI），只用于模板预览，不是成品。生成时按下面的规则处理：
 
 1. **有照片，且输出放在独立目录**：把照片复制到 `简历/assets/photo.jpg`，把 `src` 改成 `assets/photo.jpg`。
 2. **有照片，但希望单文件可带走**：把照片转成 base64 data URI 替换 `src`；文件会变大，但不再依赖外部图片。
-3. **没有照片**：删掉 `<img class="photo" ...>`；报头会变为单列，检查姓名/联系方式没有贴边。
-4. **用户要放但暂时没有照片文件**：保留模板占位图，在 `简历偏好.md` 标“照片：待补”，交付时提醒替换；不要用 AI 生成假人像。
+3. **没有照片**：删掉 `<img class="photo" ...>`；报头会变为单列，检查姓名/联系方式没有贴边。**不要保留占位图。**
+4. **用户想放但暂时没给文件**：先按“没有照片”处理，删掉 `<img>`；在首次交付的必问清单里问一次照片，用户给了文件再插入。不要用 AI 生成假人像，也不要保留占位图。
+
+约定：显示尺寸 **21mm × 25.2mm**（比例 5:6），文件名 **`photo.jpg`**，放在 `简历/assets/`；建议原图不低于 600 × 720 px。
 
 不要把真实照片放进 skill 的 `assets/`；skill 里的占位图只用于模板。
 
