@@ -40,7 +40,7 @@ assert.ok(html.includes('class="story edit"'), '缺少 .story 条目容器');
 // 7. 照片只引用相对路径，模板里不留任何内嵌占位图
 const photo = html.match(/<img\b[^>]*class="[^"]*\bphoto\b[^"]*"[^>]*>/);
 assert.ok(photo, '缺少照片元素');
-assert.match(photo[0], /src="photo\.jpg"/, '模板照片应与模板同目录引用 photo.jpg');
+assert.match(photo[0], /src="assets\/photo\.jpg"/, '模板照片应引用 assets/photo.jpg');
 assert.ok(!/src="data:image\//.test(html), '模板不应内嵌占位图');
 
 // 8. 模板示例必须是虚构身份
