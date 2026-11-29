@@ -307,15 +307,15 @@ def check(path: Path, strict: bool = False) -> Result:
             if val.startswith("data:"):
                 r.ok("照片为内嵌图片")
             elif val.startswith(("/", "file:", "~")) or re.match(r"^[A-Za-z]:[\\/]", val):
-                r.fail("照片使用了绝对路径/file URL；HTML 移动或发给别人会缺图，请用 assets/photo.jpg 或 base64")
-            elif val.startswith("assets/"):
+                r.fail("照片使用了绝对路径/file URL；HTML 移动或发给别人会缺图，请用 photo.jpg（与 HTML 同目录）或 base64")
+            else:
                 photo_path = path.parent / val
                 if photo_path.exists():
                     r.ok("照片文件存在")
-                else:
+                elif "/" not in val:
                     r.ok(f"没有照片文件（{val}），页面会自动隐藏头像")
-            else:
-                r.warn("照片使用自定义相对路径，请人工确认可访问")
+                else:
+                    r.warn(f"照片路径 {val} 不存在；确认是否漏拷照片（页面会自动隐藏头像）")
         else:
             r.ok("照片没有 src，页面会隐藏头像")
     else:

@@ -1,6 +1,6 @@
 # 1meow-resume
 
-版本 0.4.1 · 2026-11-30
+版本 0.4.2 · 2026-11-30
 
 一个中文简历 Agent Skill：把「经历库 → 岗位匹配 → 内容提炼 → 可编辑 HTML」串成一条可复用的工作流。
 
@@ -57,7 +57,7 @@ cp -R 1meow-resume/. ~/.claude/skills/1meow-resume/
 
 ## 照片
 
-- 放在简历同级的 `assets/photo.jpg`
+- 和简历 HTML 放在同一个文件夹，文件名 `photo.jpg`
 - 比例 **5:6**，建议 600 × 720 px 以上
 - 没有照片不用管：图片缺失时页面会自动隐藏头像
 
