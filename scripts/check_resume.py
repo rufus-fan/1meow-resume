@@ -56,7 +56,7 @@ TEMPLATE_SAMPLES = [
     "月活用户提升 40%",
     "服务 800+ 家门店",
     "8 万+ 新用户",
-    "29 岁 · 现居上海",
+    "籍贯杭州",
     "example.com",
 ]
 
@@ -165,22 +165,24 @@ def check(path: Path, strict: bool = False) -> Result:
         r'<h2\b[^>]*class="[^"]*sec-h[^"]*"[^>]*>(.*?)</h2>', text, re.S
     )
     sections = [re.sub(r"<[^>]+>", "", s).strip() for s in sections]
+    if "个人总结" in sections:
+        r.ok("包含个人总结")
+    else:
+        r.warn("缺少“个人总结”；本版要求任何情况都写（2–3 行）")
     if "工作经历" in sections:
         r.ok("包含工作经历")
-    elif any(s in sections for s in ("实习经历", "项目经历", "校园经历", "志愿经历")):
+    elif any(s in sections for s in ("实习经历", "个人项目", "项目经历", "校园经历", "志愿经历")):
         r.warn("没有“工作经历”板块；学生/应届结构可以，确认用户确实没有正式工作")
     else:
-        r.fail("缺少“工作经历/实习经历/项目经历/校园经历”板块")
+        r.fail("缺少“工作经历/实习经历/个人项目/项目经历/校园经历”板块")
 
-    # 项目板块：只有同时存在工作经历时，才按“默认单板块”提醒；学生简历以项目为主是正常的
+    # 项目板块：只有同时存在工作经历时，才提醒确认是否真的要拆；学生简历以项目为主是正常的
     if "项目经历" in sections and "工作经历" in sections:
-        r.warn("同时有“工作经历”和“项目经历”；默认是单板块，确认用户要求拆分后再保留")
-    if "个人项目" in sections:
-        r.warn("包含“个人项目”独立板块；确认用户要求拆分后再保留")
+        r.warn("同时有“工作经历”和“项目经历”；默认工作里的项目写在对应工作里，确认用户要求拆分后再保留")
     if sections:
         r.ok("板块：" + " / ".join(sections))
 
-    # 8a. 实习必须单列：工作经历里出现实习职位，说明被并进了正式工作
+    # 8a. 实习、个人项目必须单列：工作经历里出现对应标记，说明被并进了正式工作
     section_blocks = []
     for m in re.finditer(r'<section class="sec">(.*?)</section>', text, re.S):
         h2m = re.search(
@@ -191,24 +193,36 @@ def check(path: Path, strict: bool = False) -> Result:
                 (re.sub(r"<[^>]+>", "", h2m.group(1)).strip(), m.group(1))
             )
     section_names = [name for name, _ in section_blocks]
-    work_roles = []
+    work_heads = []
     for name, block in section_blocks:
         if name != "工作经历":
             continue
-        for rm in re.finditer(r'<span class="role"[^>]*>(.*?)</span>', block, re.S):
-            work_roles.append(re.sub(r"<[^>]+>", "", rm.group(1)).strip())
-    intern_roles = [role for role in work_roles if "实习" in role]
-    if intern_roles:
+        for hm in re.finditer(r'<div class="head">(.*?)</div>', block, re.S):
+            work_heads.append(re.sub(r"<[^>]+>", "", hm.group(1)).strip())
+    intern_heads = [h for h in work_heads if "实习" in h]
+    personal_heads = [h for h in work_heads if "个人项目" in h]
+    if intern_heads:
         r.fail(
             "工作经历里出现实习职位（"
-            + "、".join(intern_roles[:3])
+            + "、".join(intern_heads[:3])
             + "）；实习必须单列“实习经历”板块，不能并进工作经历"
         )
     elif "实习经历" in section_names:
         r.ok("包含“实习经历”单列板块")
+    if personal_heads:
+        r.fail(
+            "工作经历里出现个人项目（"
+            + "、".join(personal_heads[:3])
+            + "）；个人项目必须单列“个人项目”板块，不能写进工作经历"
+        )
+    elif "个人项目" in section_names:
+        r.ok("包含“个人项目”单列板块")
     if "工作经历" in section_names and "实习经历" in section_names:
         if section_names.index("实习经历") < section_names.index("工作经历"):
             r.warn("“实习经历”排在工作经历之前；默认应放在工作经历之后、教育经历之前")
+    if "工作经历" in section_names and "个人项目" in section_names:
+        if section_names.index("个人项目") < section_names.index("工作经历"):
+            r.warn("“个人项目”排在工作经历之前；默认应放在工作经历之后")
 
     # 8b. 加粗预算：只统计正文/总结里“含加粗的要点”，结构标签和小节标题不算
     bold_sections = {"个人总结", "工作经历", "项目经历", "实习经历", "个人项目"}
@@ -291,7 +305,7 @@ def check(path: Path, strict: bool = False) -> Result:
         if src:
             val = src.group(1)
             if val.startswith("data:"):
-                r.gate("照片仍是内嵌占位图/数据 URI；确认是否已换成用户照片")
+                r.gate("照片仍是内嵌占位图/数据 URI；没有头像应删除 <img>，不要保留占位图")
             elif val.startswith(("/", "file:", "~")) or re.match(r"^[A-Za-z]:[\\/]", val):
                 r.fail("照片使用了绝对路径/file URL；HTML 移动或发给别人会缺图，请用 assets/photo.jpg 或 base64")
             elif val.startswith("assets/"):
