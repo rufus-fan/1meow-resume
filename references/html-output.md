@@ -42,13 +42,13 @@
     <div class="name edit" contenteditable="true">姓名</div>
     <div class="contact edit" contenteditable="true"><span class="tel">电话 <span class="nw">13800000000</span></span> · 邮箱 name@example.com · 个人网站 example.com<br><span class="nw">30 岁</span> · 籍贯城市 · 现居城市</div>
   </div>
-  <img class="photo" src="photo.jpg" alt="个人照片">
+  <img class="photo" src="assets/photo.jpg" alt="个人照片">
 </header>
 ```
 
 - 联系方式里用 `<br>` 分行；不要新建段落。
 - 电话、年龄等短数字用 `.nw` 包住，避免换行拆开。
-- `src` 写同目录的 `photo.jpg`；文件不存在时页面会自动隐藏头像。
+- `src` 写 `assets/photo.jpg`；文件不存在时页面会自动隐藏头像。
 
 ### 小节
 
@@ -86,7 +86,7 @@
 
 ## 照片
 
-- `src` 写同目录的 `photo.jpg`，用户照片复制到输出目录，和 HTML 放一起。
+- `src` 写 `assets/photo.jpg`，用户照片复制到输出目录的 `assets/photo.jpg`。
 - 没有照片就留空：图片加载失败时页面会自动隐藏头像，成品是无头像简历。
 - 比例 5:6（显示 21mm × 25.2mm），建议 600 × 720 px 以上；单文件交付可用 base64 内嵌。
 
@@ -132,7 +132,7 @@
 - `简历/<姓名>-<公司>.html`；同一公司多个岗位加岗位名。
 - 没有明确公司时：`<姓名>-简历.html`。
 - 不要加"最终版""可编辑版""v3"。
-- 照片和 HTML 放同一个文件夹，随 HTML 一起交付。
+- 照片放 `简历/assets/photo.jpg` 时，随 HTML 一起交付。
 
 ## 常见错误
 
