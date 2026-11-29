@@ -51,4 +51,9 @@ assert.ok(!/src="assets\/photo\.jpg"/.test(html), '模板不应引用真实照�
 assert.ok(!/<link\b[^>]*href="https?:/.test(html), '模板不应引用外部样式');
 assert.ok(!/<script\b[^>]*\bsrc="https?:/.test(html), '模板不应引用外部脚本');
 
-console.log('模板自检通过：结构、工具栏、A4 打印、可编辑块、内联脚本、隐私占位均正常。');
+// 10. 照片缺失自动隐藏
+assert.ok(html.includes('.photo.no-photo'), '缺少照片隐藏样式');
+assert.ok(html.includes("classList.add('no-photo')"), '缺少照片加载失败时隐藏的逻辑');
+assert.ok(html.includes("classList.remove('no-photo')"), '缺少照片加载成功时恢复的逻辑');
+
+console.log('模板自检通过：结构、工具栏、A4 打印、可编辑块、内联脚本、隐私占位、照片自动隐藏均正常。');
