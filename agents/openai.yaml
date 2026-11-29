@@ -1,0 +1,4 @@
+interface:
+  display_name: "1Meow Resume"
+  short_description: "从经历库、JD 匹配到可编辑中文简历的完整工作流"
+  default_prompt: "使用 $1meow-resume，先梳理我的经历库，再按目标岗位 JD 生成可编辑的中文简历。"

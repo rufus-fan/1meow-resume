@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<!-- 1meow-resume 简历模板：只替换文字内容，不要改 CSS、工具栏和脚本。默认结构：个人总结（可选）→ 工作经历 → 教育经历 → 专业技能。 -->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>简历模板 · 1meow-resume</title>
+<style>
+:root{--paper:#FAF7F2;--ink:#1A1815;--blue:#2C4A6E;--faint:#5F594F;--line:#8F877A;--dash:#7A7368;
+  --fs:10pt;--lh:1.55;--my:12mm;--mx:12mm;--sec-gap:5mm;--sec-head-gap:2.5mm;--entry-gap:3.25mm;--bullet-gap:.5mm;
+  --fw:400} /* 字重标准：正文 Regular(400)；加粗与公司名 Semibold(600)；姓名和小节标题用宋体 Black */
+*{box-sizing:border-box;margin:0;padding:0}
+@page{size:A4;margin:0}
+body{background:#E9E5DD;color:var(--ink)}
+.page{width:210mm;margin:10mm auto;padding:var(--my) var(--mx);background:var(--paper);
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;font-weight:var(--fw);font-variant-numeric:tabular-nums;
+  font-size:var(--fs);line-height:var(--lh);box-shadow:0 3px 18px rgba(0,0,0,.12)}
+
+/* ── 正文文字：字体和字号固定；颜色只有黑、蓝两种，粗体、斜体在工具栏切换 ── */
+.edit{outline:none}
+.edit:focus{background:rgba(44,74,110,.05)}
+.num{color:var(--blue)}
+.nw{white-space:nowrap}
+.nw.open{white-space:normal} /* 光标落在这个标记里打字时暂时放开，否则打进去的字全变成不能断开的一长串 */
+.page .c-blue{color:var(--blue)}
+.page .c-ink{color:var(--ink)}
+b{font-weight:600}
+
+/* ── 报头：姓名、联系方式、照片 ───────── */
+.masthead{display:flex;justify-content:space-between;align-items:stretch;gap:9mm}
+.who{display:flex;flex-direction:column;justify-content:space-between}
+.name{font-family:"Songti SC","STSong","SimSun",serif;font-weight:900;font-size:22pt;letter-spacing:.1em;line-height:1.1}
+.contact{font-size:calc(var(--fs) - .4pt);line-height:1.55;color:var(--faint)}
+.contact .tel{color:var(--ink);font-weight:500}
+.photo{display:block;width:21mm;height:25.2mm;object-fit:cover;border:.5pt solid var(--line)}
+.rule-double{margin-top:3.5mm;border-top:1.1pt solid var(--ink)}
+.rule-double::after{content:'';display:block;border-top:.5pt solid var(--ink);margin-top:1.2pt}
+
+/* ── 板块：统一的小节标题 + 条目 ───────── */
+.sec{margin-top:var(--sec-gap)}
+.sec-h{display:flex;align-items:center;gap:3.5mm;font-family:"Songti SC","STSong","SimSun",serif;font-weight:900;font-size:12pt;letter-spacing:.12em;line-height:1.3;margin-bottom:var(--sec-head-gap);break-after:avoid}
+.sec-h::after{content:'';flex:1;border-top:.6pt solid var(--line)}
+.entry{margin-top:var(--entry-gap)}
+.entry.keep{break-inside:avoid}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:6mm;break-after:avoid}
+.org{font-weight:700;font-size:calc(var(--fs) + .9pt)}
+.role{font-weight:var(--fw);margin-left:1.2em} /* 与公司名同字号，只靠字重区分：字号不同的话，页面被缩放显示时两种字会取整到不同的像素行，看着不齐 */
+.when{font-size:calc(var(--fs) - .5pt);color:var(--faint);white-space:nowrap} /* 日期沿用正文字体 */
+.ctx{font-size:calc(var(--fs) - .7pt);color:var(--faint);margin-top:.4mm;line-height:1.45;break-after:avoid;text-wrap:pretty}
+.story{margin-top:var(--bullet-gap)}
+.story p{padding-left:3.8mm;text-indent:-3.8mm;margin-top:var(--bullet-gap);break-inside:avoid;text-wrap:pretty}
+.story p::before{content:'–';display:inline-block;width:3.8mm;text-indent:0;color:var(--dash)} /* 横杠占固定宽度的一列，第一行文字与折行严格对齐；text-indent:0 抵消从段落继承来的负缩进，否则横杠会被推出页边距 */
+/* 二级条目：标记和一级一样用横杠，只往里缩一级 */
+.story p.sub{padding-left:7.6mm}
+/* 无横杠的左对齐正文段 */
+.story p.plain{padding-left:0;text-indent:0}
+.story p.plain::before{content:none}
+
+/* ── 工具条（不打印）──────────────── */
+.bar{position:sticky;top:0;z-index:9;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:8px 14px;
+  background:#1F2A38;color:#fff;font:12px/1.4 -apple-system,"PingFang SC",sans-serif}
+.bar button{border:1px solid rgba(255,255,255,.3);border-radius:4px;padding:5px 12px;cursor:pointer;font-size:12px;color:#fff;background:transparent}
+.bar button:hover{background:rgba(255,255,255,.12)}
+.bar button:disabled{opacity:.35;cursor:default}
+.bar button:disabled:hover{background:transparent}
+.bar .go{background:#4d79c7;border-color:#4d79c7}
+.bar button.on{background:#2C4A6E;border-color:#8FB0D6}
+.bar .sw{display:inline-block;width:15px;height:15px;border-radius:50%;margin-right:5px;vertical-align:-2px;border:1px solid rgba(255,255,255,.35)}
+.bar [data-color="ink"] .sw{background:radial-gradient(circle at center,#1A1815 0 5px,var(--paper) 5.5px 100%)}
+.bar [data-color="blue"] .sw{background:radial-gradient(circle at center,#2C4A6E 0 5px,var(--paper) 5.5px 100%)}
+.bar .sep{width:1px;height:18px;background:rgba(255,255,255,.28)}
+.bar .label{opacity:.75}
+#status{opacity:.9}
+#btnDiscard{border:0;text-decoration:underline;padding:5px 4px;color:#FFD98A}
+.bar small{opacity:.62;flex-basis:100%}
+
+@media print{
+  /* 纸色铺满整张纸：页边距设为 0，由简历自己在每一页留出边距（box-decoration-break 让每页都留）。
+     上不上色交给打印窗口的「背景图形」：勾选 = 米色铺满每一页；不勾选 = 纯白纸面。
+     不用「强制打印背景」：那种方式会贴着元素画，铺不满纸 */
+  html,body{-webkit-print-color-adjust:economy;print-color-adjust:economy}
+  html{background:var(--paper)}
+  body,.page{background:transparent}
+  .bar{display:none!important}
+  .page{margin:0;width:auto;min-height:0;box-shadow:none;zoom:1!important;
+        padding:var(--my) var(--mx);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  .edit:focus{background:none}
+}
+</style>
+</head>
+<body>
+<div class="bar" id="bar">
+  <button class="go" id="btnSave">保存</button>
+  <button id="btnDownload">下载 HTML</button>
+  <button class="go" id="btnPrint">打印 / 导出 PDF</button>
+  <span class="sep"></span>
+  <button class="keep-focus" id="btnUndo">撤销</button>
+  <button class="keep-focus" id="btnRedo">重做</button>
+  <span class="sep"></span>
+  <span class="label">颜色</span>
+  <button class="keep-focus color-btn" data-color="ink" title="选中文字改为黑色"><span class="sw"></span>黑色</button>
+  <button class="keep-focus color-btn" data-color="blue" title="选中文字改为蓝色"><span class="sw"></span>蓝色</button>
+  <button class="keep-focus" id="btnBold" title="选中文字加粗 / 取消加粗"><b>加粗</b></button>
+  <button class="keep-focus" id="btnItalic" title="选中文字斜体 / 取消斜体"><i>斜体</i></button>
+  <span class="sep"></span>
+  <button class="keep-focus" id="btnIndent" title="降一级（Tab）：正文变成一级条目，一级条目变成二级条目" disabled="">降一级</button>
+  <button class="keep-focus" id="btnOutdent" title="升一级（Shift+Tab）：二级条目变回一级，一级条目变成不带横杠的正文">升一级</button>
+  <span class="sep"></span>
+  <button id="btnZoom">适合宽度</button>
+  <span id="status" role="status"></span>
+  <button id="btnDiscard" hidden="">放弃这些修改</button>
+  <small>点击文字即可修改，粘贴只保留文字。选中一段正文后可以改颜色（黑 / 蓝）、加粗、斜体；正文分三档：无横杠的正文、一级条目、二级条目，用 Tab / Shift+Tab 切换，在条目开头按退格可以去掉横杠。字体和字号是固定的。点「保存」会写回这份 HTML 文件：第一次保存会弹出选文件的窗口，请在窗口里选中当前这份文件并选「替换」；选成别的文件名或别的文件夹，这份文件不会变。</small>
+</div>
+<main class="page">
+
+  <header class="masthead">
+    <div class="who">
+      <div class="name edit" contenteditable="true">林知远</div>
+      <div class="contact edit" contenteditable="true"><span class="tel">电话 <span class="nw">13800000000</span></span> · 邮箱 lin.zhiyuan@example.com · 个人网站 example.com<br><span class="nw">29 岁</span> · 现居上海</div>
+    </div>
+    <img class="photo" src="data:image/png;base64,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" alt="个人照片">
+  </header>
+  <div class="rule-double"></div>
+
+  <section class="sec">
+    <h2 class="sec-h">个人总结</h2>
+    <div class="story edit" contenteditable="true">
+      <p><span class="nw">5 年</span>企业服务与零售 SaaS 产品经验，做成过从 <span class="nw">0 </span>到 <span class="nw">1 </span>项目，带过团队。</p>
+      <p>擅长数据驱动增长与 AI 工具落地，主导过 <span class="nw">2 </span>个从需求到上线的产品。</p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2 class="sec-h">工作经历</h2>
+
+    <article class="entry">
+      <div class="head"><span class="org edit" contenteditable="true">示例科技有限公司<span class="role">高级产品经理</span></span><span class="when edit" contenteditable="true">2023.03 – 至今</span></div>
+      <p class="ctx edit" contenteditable="true">业务背景：面向连锁零售门店的 SaaS 服务商，服务 <span class="nw">800+</span> 家门店</p>
+      <div class="story edit" contenteditable="true">
+        <p>独立开发「智能补货助手」：整合门店销量与库存数据，<b>缺货率由 <span class="nw">12</span>% 降至 <span class="nw">6</span>%</b>，库存周转由 <span class="nw">1.8</span> 次提升至 <span class="nw">2.4</span> 次。</p>
+        <p>主导会员增长体系：设计积分、等级与裂变玩法，上线 <span class="nw">3 </span>个月，<b>月活用户提升 <span class="nw">40</span>%</b>。</p>
+      </div>
+    </article>
+
+    <article class="entry keep">
+      <div class="head"><span class="org edit" contenteditable="true">示例网络科技有限公司<span class="role">产品经理</span></span><span class="when edit" contenteditable="true">2020.07 – 2023.02</span></div>
+      <p class="ctx edit" contenteditable="true">业务背景：面向连锁餐饮的会员与营销服务商，覆盖 <span class="nw">8 </span>个城市</p>
+      <div class="story edit" contenteditable="true">
+        <p>从 <span class="nw">0 </span>到 <span class="nw">1 </span>搭建商家运营后台：覆盖招商、活动、结算流程，<b>商家入驻效率提升 <span class="nw">2 </span>倍</b>。</p>
+        <p>设计社群裂变活动：通过任务与奖励机制，<b>带来 <span class="nw">8 万+</span> 新用户</b>。</p>
+      </div>
+    </article>
+  </section>
+
+  <section class="sec">
+    <h2 class="sec-h">教育经历</h2>
+    <article class="entry keep">
+      <div class="head"><span class="org edit" contenteditable="true">示例大学<span class="role">信息管理与信息系统 · 本科</span></span><span class="when edit" contenteditable="true">2016.09 – 2020.06</span></div>
+      <div class="story edit" contenteditable="true">
+        <p>校级一等奖学金（<span class="nw">2018</span>、<span class="nw">2019</span> 学年）。</p>
+      </div>
+    </article>
+  </section>
+
+  <section class="sec">
+    <h2 class="sec-h">专业技能</h2>
+    <div class="story edit" contenteditable="true">
+      <p><b>产品工具</b>：Figma、Sketch、SQL</p>
+      <p><b>数据分析</b>：Tableau、Python</p>
+      <p><b>AI 工具</b>：Cursor、Claude Code，可独立开发并上线产品</p>
+    </div>
+  </section>
+
+</main>
+<script>
+(function(){
+'use strict';
+const page=document.querySelector('.page'),bar=document.getElementById('bar'),statusEl=document.getElementById('status');
+const btnDiscard=document.getElementById('btnDiscard'),btnZoom=document.getElementById('btnZoom');
+const btnBold=document.getElementById('btnBold'),btnItalic=document.getElementById('btnItalic');
+const btnIndent=document.getElementById('btnIndent'),btnOutdent=document.getElementById('btnOutdent');
+const BODY_BLOCKS='.story,.ctx,.contact'; // 只有这些正文区域可以改颜色、加粗、斜体
+// 正文可用的两种颜色，取自设计里的变量
+const COLORS=(()=>{const probe=document.createElement('span');probe.style.display='none';document.body.append(probe);
+  const read=v=>{probe.style.color=v;return getComputedStyle(probe).color};
+  const out={ink:read('var(--ink)'),blue:read('var(--blue)')};probe.remove();return out})();
+const COLOR_NAMES={ink:'黑色',blue:'蓝色'};
+let dirty=false,draftOk=false,draftTimer=null,baseHash='',actualSize=false,composing=false;
+
+// 当前文件名：下载和「保存」时的默认文件名
+const fileName=(()=>{try{const n=decodeURIComponent(location.pathname).split('/').filter(Boolean).pop()||'';return /\.html?$/i.test(n)?n:'简历.html'}catch(e){return '简历.html'}})();
+const DRAFT_KEY='resume-draft:'+fileName,HANDLE_KEY='resume-handle:'+fileName;
+
+let statusTimer=null;
+function setStatus(text,keep){clearTimeout(statusTimer);statusEl.textContent=text;if(!keep)statusTimer=setTimeout(()=>{statusEl.textContent=''},6000)}
+
+/* ── 数字和单位不拆行；重复执行结果不变 ──
+   只在页面加载、打印、保存时包标记，不在打字过程中包 */
+const UNIT_SOURCE='\\d[\\d,.]*(?:%?–\\d[\\d,.]*%?)?\\s?(?:余次|多人|小时|分钟|连锁|万|千|亿|多|家|名|个|单|张|条|元|年|月|日|天|倍|份|人|次|岁|周){0,3}\\+?';
+const IS_TOKEN=new RegExp('^(?:'+UNIT_SOURCE+')$');
+function isIntact(s){return s.dataset.t?s.textContent===s.dataset.t:IS_TOKEN.test(s.textContent)} // 带 data-t 的是「上海」这类词
+function releaseInvalid(root){ // 在外壳里打过字，它就不再只是原来的内容：拆掉外壳
+  let changed=false;
+  root.querySelectorAll('.nw').forEach(s=>{if(!isIntact(s)){s.replaceWith(...s.childNodes);changed=true}});
+  return changed;
+}
+function sanitize(root){ // 粘贴、拆分段落时，浏览器会把「不换行」带给新内容：打过字的外壳和这种自动包上的样式都放开
+  let changed=releaseInvalid(root);
+  root.querySelectorAll('span[style]').forEach(s=>{
+    const st=s.getAttribute('style')||'';
+    if(!/(white-space|text-wrap-mode)\s*:/i.test(st))return;
+    const rest=st.replace(/(white-space|text-wrap-mode)\s*:[^;]*;?/gi,'').trim();
+    if(rest)s.setAttribute('style',rest);else s.replaceWith(...s.childNodes);
+    changed=true;
+  });
+  return changed;
+}
+function noBreak(root){
+  sanitize(root);
+  const re=new RegExp('('+UNIT_SOURCE+')','g');
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{
+    acceptNode:node=>/^\s*$/.test(node.data)||node.parentElement.closest('.when,.name,.nw')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+  for(const node of nodes){
+    const parts=node.data.split(re);if(parts.length<2)continue;
+    const frag=document.createDocumentFragment();
+    parts.forEach((part,i)=>{if(i%2){const span=document.createElement('span');span.className='nw';span.textContent=part;frag.append(span)}else frag.append(part)});
+    node.replaceWith(frag);
+  }
+}
+
+/* ── 草稿：修改先暂存在本浏览器，刷新不丢；写回文件后清除 ── */
+function hash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return String(h)}
+function saveDraft(){
+  if(!dirty)return; // 已经写回文件就不用再暂存
+  try{localStorage.setItem(DRAFT_KEY,JSON.stringify({base:baseHash,html:page.innerHTML}));draftOk=true;setStatus('修改已暂存，点「保存」写回文件')}
+  catch(e){draftOk=false}
+}
+function clearDraft(){try{localStorage.removeItem(DRAFT_KEY)}catch(e){}}
+function markDirty(){dirty=true;clearTimeout(draftTimer);draftTimer=setTimeout(saveDraft,600)}
+function restoreDraft(){
+  try{
+    const raw=localStorage.getItem(DRAFT_KEY);if(!raw)return;
+    const d=JSON.parse(raw);
+    // 文件本身变过（比如别人改过）就不恢复旧草稿
+    if(d&&d.base===baseHash&&typeof d.html==='string'&&d.html!==page.innerHTML){
+      page.innerHTML=d.html;dirty=true;btnDiscard.hidden=false;setStatus('已恢复上次没保存到文件的修改',true);
+    }else clearDraft();
+  }catch(e){}
+}
+
+/* ── 保存：优先写回已授权的文件，其次是让用户选一次文件，都不行再下载 ── */
+function idbOpen(){return new Promise((resolve,reject)=>{const r=indexedDB.open('resume-editor',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+function idbGet(k){return idbOpen().then(db=>new Promise((resolve,reject)=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>{db.close();resolve(q.result)};q.onerror=()=>{db.close();reject(q.error)}}))}
+function idbSet(k,v){return idbOpen().then(db=>new Promise((resolve,reject)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>{db.close();resolve()};t.onerror=()=>{db.close();reject(t.error)}}))}
+function writeToFile(handle,html){return handle.createWritable().then(w=>w.write(new Blob([html],{type:'text/html'})).then(()=>w.close()))}
+function serialize(){ // 从页面副本输出：去掉工具栏的临时状态，颜色统一写成样式类
+  const root=document.documentElement.cloneNode(true),p=root.querySelector('.page');
+  p.style.zoom='';root.querySelector('#status').textContent='';root.querySelector('#btnDiscard').hidden=true;
+  root.querySelector('#btnZoom').textContent='适合宽度';
+  root.querySelectorAll('.bar button.on').forEach(b=>b.classList.remove('on'));
+  p.querySelectorAll('.nw.open').forEach(x=>x.classList.remove('open'));
+  noBreak(p);
+  normalizeColors(p);
+  return '<!doctype html>\n'+root.outerHTML;
+}
+function saved(msg){dirty=false;clearTimeout(draftTimer);clearDraft();btnDiscard.hidden=true;setStatus(msg||'已保存到文件',true)} // 停掉还没触发的自动暂存
+function savedMsg(name){ // 写回后说清楚写的是哪个文件：选了别的文件时，当前文件并没有变
+  if(!name)return '已保存到文件，之后再点「保存」会直接写回它';
+  return name===fileName?'已保存到「'+name+'」，之后再点「保存」会直接写回它'
+    :'已保存到「'+name+'」——不是当前文件「'+fileName+'」，当前文件没有变化';
+}
+/* ── 记住上次写回了哪个文件：重新打开时，如果上次存的是别的文件，直接提示出来 ── */
+const LAST_KEY='resume-last:'+fileName;
+function rememberSaved(name){try{localStorage.setItem(LAST_KEY,JSON.stringify({name,time:new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})}))}catch(e){}}
+function showLastSaved(){
+  try{const d=JSON.parse(localStorage.getItem(LAST_KEY)||'null');
+    if(d&&d.name&&d.name!==fileName)setStatus('注意：上次（'+d.time+'）保存到了「'+d.name+'」，不是当前文件「'+fileName+'」，当前文件里没有那次修改',true);
+  }catch(e){}
+}
+function download(html){
+  const blob=new Blob([html],{type:'text/html;charset=utf-8'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=fileName;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+let fileHandle=null; // 本次会话里授权过的文件
+async function save(){
+  const html=serialize();
+  let h=fileHandle;
+  if(!h){try{h=await idbGet(HANDLE_KEY)}catch(e){h=null}} // 上次会话授权过的文件
+  if(h){
+    try{
+      if(await h.queryPermission({mode:'readwrite'})==='granted'||await h.requestPermission({mode:'readwrite'})==='granted'){
+        await writeToFile(h,html);fileHandle=h;rememberSaved(h.name);saved(savedMsg(h.name));return;
+      }
+    }catch(e){fileHandle=null;h=null}
+  }
+  if(window.showSaveFilePicker){ // 第一次：选一次文件，可以直接选原文件覆盖
+    try{
+      const picked=await window.showSaveFilePicker({suggestedName:fileName,types:[{description:'HTML 网页',accept:{'text/html':['.html']}}]});
+      await writeToFile(picked,html);
+      fileHandle=picked;try{await idbSet(HANDLE_KEY,picked)}catch(e){}
+      rememberSaved(picked.name);saved(savedMsg(picked.name));return;
+    }catch(e){if(e&&e.name==='AbortError'){setStatus('已取消保存');return}}
+  }
+  download(html);
+  setStatus('当前环境不能直接写文件：已下载一份，请用它替换原文件',true);
+}
+
+/* ── 颜色、加粗、斜体：只作用于正文 ── */
+function normalizeColors(root){ // 浏览器写入的内联颜色 → 样式类，并去掉多余的嵌套；重复执行结果不变
+  const norm=s=>String(s||'').replace(/\s+/g,'');
+  const keyOf=c=>norm(c)===norm(COLORS.blue)?'blue':norm(c)===norm(COLORS.ink)?'ink':null;
+  const isColor=e=>e.matches('span.c-blue,span.c-ink,span.num');
+  root.querySelectorAll('span[style],font[color]').forEach(el=>{
+    const key=keyOf(el.getAttribute('color')||el.style.color);if(!key)return;
+    const rest=(el.getAttribute('style')||'').replace(/color\s*:[^;]*;?/gi,'').trim();if(rest)return; // 还有别的样式就不动
+    const span=document.createElement('span');span.className='c-'+key;el.replaceWith(span);span.append(...el.childNodes);
+  });
+  root.querySelectorAll('span.c-blue,span.c-ink').forEach(s=>{
+    if(!s.textContent&&!s.children){s.remove();return}
+    const p=s.parentElement;if(!p||!isColor(p))return;
+    if(p.className===s.className)s.replaceWith(...s.childNodes); // 同色嵌套：拆掉里面那层
+    else if(p.childNodes.length===1)p.replaceWith(s);           // 外层只包着它：用新的替掉旧的
+  });
+  // 改色后留下的空壳（既没有样式类也没有内联样式）拆掉
+  root.querySelectorAll('span:not([class]):not([style]),span[class=""]').forEach(s=>{if(!/\S/.test(s.getAttribute('style')||''))s.replaceWith(...s.childNodes)});
+}
+function selectionRoot(){
+  const sel=window.getSelection();if(!sel||!sel.rangeCount)return null;
+  const c=sel.getRangeAt(0).commonAncestorContainer,el=c.nodeType===1?c:c.parentElement;
+  return page.contains(el)?{sel,el}:null;
+}
+function applyColor(key){
+  const s=selectionRoot();
+  if(!s||s.sel.isCollapsed){setStatus('先选中要改颜色的正文');return}
+  if(!s.el.closest(BODY_BLOCKS)){setStatus('姓名、公司行、日期和板块标题是固定样式，只能改正文');return}
+  // 浏览器改色时只认「内联颜色」：整段选中时，靠样式类上色的文字（蓝色数字等）会被它跳过。
+  // 所以先把选区里这类文字改成内联颜色，浏览器才会替换；撤销时它会把这些内联颜色原样还原。
+  const r=s.sel.getRangeAt(0);
+  page.querySelectorAll('.num,.c-blue,.c-ink').forEach(el=>{
+    if(!r.intersectsNode(el))return;
+    el.style.color=getComputedStyle(el).color;
+    el.classList.remove('num','c-blue','c-ink');
+  });
+  document.execCommand('styleWithCSS',false,true); // 用浏览器原生方式上色，撤销才干净
+  document.execCommand('foreColor',false,COLORS[key]);
+  setStatus('选中文字已改为'+COLOR_NAMES[key]);
+  markDirty();updateToolbarState();
+}
+function toggleFormat(cmd){
+  const s=selectionRoot();
+  if(!s||!s.el.closest(BODY_BLOCKS)){setStatus('只有正文可以加粗、斜体');return}
+  document.execCommand('styleWithCSS',false,false); // 粗体、斜体写成 <b> <i>
+  document.execCommand(cmd);
+  markDirty();updateToolbarState();
+}
+/* ── 段落形态：正文（无横杠、左对齐）、一级条目、二级条目；Tab / Shift+Tab 在三者间切换 ── */
+const LEVEL_NAMES=['正文','一级条目','二级条目'];
+function currentParagraph(){
+  const s=selectionRoot();if(!s)return null;
+  const n=s.sel.anchorNode;return n?(n.nodeType===1?n:n.parentElement).closest('.story p'):null;
+}
+function levelOf(p){return p.classList.contains('sub')?2:p.classList.contains('plain')?0:1}
+function setLevel(p,n){p.classList.toggle('sub',n===2);p.classList.toggle('plain',n===0)}
+function shiftLevel(delta){ // +1 降一级：正文→一级→二级；-1 升一级。选了多条时一起调整
+  const s=selectionRoot(),story=s&&s.el.closest('.story');
+  if(!story){setStatus('只有正文区域可以调整层级');return}
+  const r=s.sel.getRangeAt(0),cur=currentParagraph();
+  const ps=s.sel.isCollapsed?(cur?[cur]:[]):[...story.querySelectorAll('p')].filter(p=>r.intersectsNode(p));
+  if(!ps.length){setStatus('先选中要调整的段落');return}
+  let changed=0;
+  ps.forEach(p=>{const n=Math.max(0,Math.min(2,levelOf(p)+delta));if(n!==levelOf(p)){setLevel(p,n);changed++}});
+  if(changed)markDirty();
+  setStatus(changed?'已改为'+LEVEL_NAMES[levelOf(ps[0])]+'（Tab 降一级，Shift+Tab 升一级）':(delta>0?'已经是最里一层：二级条目':'已经是最外一层：正文'));
+  updateToolbarState();
+}
+function atParagraphStart(p,range){const r=range.cloneRange();r.setStart(p,0);return r.toString()===''}
+function removeEmptyParagraph(p){ // 空的正文段上回车：删掉这一段，光标回到上一段末尾
+  const next=p.previousElementSibling||p.nextElementSibling;if(!next)return;
+  const host=p.closest('.edit');p.remove();
+  if(!host)return;
+  host.focus();
+  const w=document.createTreeWalker(next,NodeFilter.SHOW_TEXT);let n,last=null;while(n=w.nextNode())last=n;
+  const r=document.createRange();if(last)r.setStart(last,last.length);else r.selectNodeContents(next);r.collapse(true);
+  const s=window.getSelection();s.removeAllRanges();s.addRange(r);
+  markDirty();updateToolbarState();
+}
+function updateToolbarState(){ // 让按钮反映光标所在文字的样式
+  const s=selectionRoot();let bold=false,italic=false,color='';
+  if(s){
+    try{bold=document.queryCommandState('bold');italic=document.queryCommandState('italic')}catch(e){}
+    const r=s.sel.getRangeAt(0).cloneRange();r.collapse(true);
+    const n=r.startContainer,t=n.nodeType===1?n:n.parentElement;
+    if(t&&page.contains(t))color=getComputedStyle(t).color;
+  }
+  btnBold.classList.toggle('on',bold);btnItalic.classList.toggle('on',italic);
+  bar.querySelectorAll('.color-btn').forEach(b=>b.classList.toggle('on',color===COLORS[b.dataset.color]));
+  // 层级按钮：只在正文区域可用；正文不能再升，二级条目不能再降
+  const ap=currentParagraph(),lv=ap?levelOf(ap):null;
+  btnOutdent.disabled=lv===null||lv===0;btnIndent.disabled=lv===null||lv===2;
+  // 光标落在防拆行标记里：输入法打字期间暂时放开它，其余的恢复；
+  // 已经打过字、不再是原来内容的外壳，光标一离开就拆掉（输入法上屏后连光标所在的也拆）
+  const n=s&&s.sel.anchorNode,host=n&&n.nodeType===3?n.parentElement.closest('.nw'):null;
+  page.querySelectorAll('.nw.open').forEach(x=>{
+    if(x===host)return;
+    x.classList.remove('open');
+    if(!isIntact(x))x.replaceWith(...x.childNodes);
+  });
+  if(host&&(isIntact(host)||composing))host.classList.add('open'); // 输入法打字期间一律先放开，上屏后再拆
+  else if(host)host.replaceWith(...host.childNodes);
+}
+let stateTimer=null;
+document.addEventListener('selectionchange',()=>{clearTimeout(stateTimer);stateTimer=setTimeout(updateToolbarState,60)});
+
+/* ── 撤销 / 重做：有些内嵌浏览器会截走 Cmd+Z 快捷键，所以给按钮 ── */
+let lastEdit=null;
+function historyStep(cmd){
+  const el=lastEdit&&document.contains(lastEdit)?lastEdit:page.querySelector('.edit');
+  if(el)el.focus();
+  document.execCommand(cmd);
+  markDirty();updateToolbarState();
+}
+page.addEventListener('focusin',e=>{const el=e.target.closest('.edit');if(el)lastEdit=el});
+
+/* ── 输入约束：字体、字号固定，其余保持设计好的样式 ── */
+page.addEventListener('keydown',e=>{
+  const el=e.target.closest('.edit');if(!el)return;
+  if((e.metaKey||e.ctrlKey)&&['b','i','u'].includes(e.key.toLowerCase())){ // 不提供下划线；加粗、斜体只在正文里生效
+    if(e.key.toLowerCase()==='u'||!el.closest(BODY_BLOCKS))e.preventDefault();
+    return;
+  }
+  if(e.key==='Tab'&&!e.isComposing&&el.classList.contains('story')){ // 正文区域：Tab 降一级，Shift+Tab 升一级（其余地方 Tab 照常切换焦点）
+    e.preventDefault();shiftLevel(e.shiftKey?-1:1);return;
+  }
+  if(e.key==='Backspace'&&el.classList.contains('story')){ // 在条目开头按退格：先去掉横杠 / 层级，到了正文开头才合并到上一段
+    const sel=window.getSelection(),p=currentParagraph();
+    if(sel&&sel.isCollapsed&&p&&levelOf(p)>0&&atParagraphStart(p,sel.getRangeAt(0))){e.preventDefault();shiftLevel(-1);return}
+  }
+  if(e.key==='Enter'&&!e.shiftKey){
+    const p=currentParagraph(),empty=p&&!p.textContent.trim(),lv=p?levelOf(p):-1;
+    if(el.classList.contains('contact')){e.preventDefault();document.execCommand('insertLineBreak')}             // 联系方式里只换行
+    else if(!el.classList.contains('story'))e.preventDefault();                                                 // 公司行、日期、姓名不换行
+    else if(empty&&lv>0){e.preventDefault();shiftLevel(-1)}                                                     // 空的二级条目上回车 = 回到一级；空的一级条目上回车 = 变成正文
+    else if(empty&&p.previousElementSibling){e.preventDefault();removeEmptyParagraph(p)}                        // 空的正文段上回车 = 删掉这一段
+  }                                                                                                 // 其余情况回车 = 新增一段，沿用当前形态
+});
+page.addEventListener('paste',e=>{ // 粘贴只保留文字，不带外来格式
+  const el=e.target.closest('.edit');if(!el)return;
+  const text=(e.clipboardData||window.clipboardData).getData('text/plain');
+  e.preventDefault();
+  if(!text)return;
+  const lines=text.replace(/\r\n?/g,'\n').split('\n');
+  if(el.classList.contains('story'))document.execCommand('insertText',false,lines.join('\n')); // 正文里：每一行各成一条
+  else if(el.classList.contains('contact'))lines.forEach((ln,i)=>{if(i)document.execCommand('insertLineBreak');if(ln)document.execCommand('insertText',false,ln)});
+  else document.execCommand('insertText',false,lines.join(' ').replace(/\s+/g,' ').trim());     // 公司行、日期这类单行栏位：并成一行
+  sanitize(el);updateToolbarState(); // 粘贴位置原有的「不换行」会被浏览器带给新内容，立刻放开
+});
+document.addEventListener('dragover',e=>e.preventDefault()); // 拖入文件时不让页面跳走
+document.addEventListener('drop',e=>e.preventDefault());
+// 回车拆段、粘贴、撤销这类会改变结构的操作之后清一次；逐字打字不碰结构（输入法上屏后由光标变化触发清理）
+const TYPING=/^insert(Text|Composition|FromComposition)$|^delete(Content|Word)(Backward|Forward)$/;
+page.addEventListener('input',e=>{
+  markDirty();updateToolbarState();
+  const el=e.target.closest('.edit');
+  if(el&&!e.isComposing&&e.inputType&&!TYPING.test(e.inputType))sanitize(el);
+});
+page.addEventListener('compositionstart',()=>{composing=true});
+page.addEventListener('compositionend',()=>{composing=false;setTimeout(updateToolbarState,0)});
+page.addEventListener('focusout',()=>{composing=false}); // 输入法还没上屏就点走了，也不能一直停在「打字中」
+// 离开一个条目时收尾：恢复被放开的标记，拆掉里面打过字、已经不像数字的外壳
+page.addEventListener('focusout',e=>{
+  const el=e.target.closest('.edit');if(!el)return;
+  setTimeout(()=>{
+    if(el.contains(document.activeElement))return;
+    el.querySelectorAll('.nw.open').forEach(x=>x.classList.remove('open'));
+    if(sanitize(el))markDirty();
+  },0);
+});
+page.addEventListener('focusin',()=>{try{document.execCommand('defaultParagraphSeparator',false,'p')}catch(e){}});
+/* ── 预览面板比 A4 窄时整页等比缩小；工具条不缩 ── */
+function fitScreen(){
+  const z=Math.min(1,(window.innerWidth-12)/870),fit=!actualSize&&z<0.98;
+  page.style.zoom=fit?z.toFixed(3):'';
+  btnZoom.textContent=fit?'实际大小':'适合宽度';
+}
+window.addEventListener('resize',fitScreen);
+window.addEventListener('beforeunload',e=>{if(dirty&&!draftOk){e.preventDefault();e.returnValue='有还没保存到文件的修改'}});
+
+/* ── 工具条 ── */
+bar.addEventListener('mousedown',e=>{if(e.target.closest('.keep-focus'))e.preventDefault()}); // 点这些按钮时不丢焦点和选区
+bar.querySelectorAll('.color-btn').forEach(b=>b.addEventListener('click',()=>applyColor(b.dataset.color)));
+btnBold.addEventListener('click',()=>toggleFormat('bold'));
+btnItalic.addEventListener('click',()=>toggleFormat('italic'));
+btnIndent.addEventListener('click',()=>shiftLevel(1));
+btnOutdent.addEventListener('click',()=>shiftLevel(-1));
+document.getElementById('btnUndo').addEventListener('click',()=>historyStep('undo'));
+document.getElementById('btnRedo').addEventListener('click',()=>historyStep('redo'));
+document.getElementById('btnSave').addEventListener('click',save);
+document.getElementById('btnDownload').addEventListener('click',()=>{download(serialize());setStatus('已下载，请用它替换原文件')});
+document.getElementById('btnPrint').addEventListener('click',()=>{
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur(); // 先结束编辑，再整理标记
+  noBreak(page);normalizeColors(page);
+  if(window.confirm('导出 PDF 时请确认这几项：\n\n1. 目标打印机：另存为 PDF\n2. 页面：所有页面（不要选「仅限奇数页」之类）\n3. 纸张 A4，边距「默认」，关闭「页眉和页脚」\n4. 想要米色纸面：勾选「背景图形」；不勾选就是纯白纸面\n\n都设好后保存。是否现在打开打印窗口？'))window.print();
+});
+btnZoom.addEventListener('click',()=>{actualSize=!actualSize;fitScreen()});
+btnDiscard.addEventListener('click',()=>{clearDraft();dirty=false;location.reload()});
+
+noBreak(page);
+normalizeColors(page);
+baseHash=hash(page.innerHTML);
+showLastSaved(); // 先提示上次存到了哪儿；下面如果有草稿要恢复，恢复提示会盖过它
+restoreDraft();
+noBreak(page); // 恢复的草稿里可能有打到一半的外壳
+normalizeColors(page);
+page.querySelectorAll('.nw.open').forEach(x=>x.classList.remove('open'));
+fitScreen();
+updateToolbarState();
+})();
+</script>
+
+
+</body></html>
