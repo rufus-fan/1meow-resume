@@ -37,15 +37,15 @@ assert.ok(!/<link\b[^>]*rel="stylesheet"/.test(html), '模板不应依赖外部�
 assert.ok(!/<ul\b|<li\b/.test(html), '条目不应使用 ul/li');
 assert.ok(html.includes('class="story edit"'), '缺少 .story 条目容器');
 
-// 7. 照片是内嵌占位图，不是真实照片文件
+// 7. 照片只引用相对路径，模板里不留任何内嵌占位图
 const photo = html.match(/<img\b[^>]*class="[^"]*\bphoto\b[^"]*"[^>]*>/);
-assert.ok(photo, '缺少照片占位');
-assert.match(photo[0], /src="data:image\//, '模板照片应为内嵌占位图');
+assert.ok(photo, '缺少照片元素');
+assert.match(photo[0], /src="assets\/photo\.jpg"/, '模板照片应引用 assets/photo.jpg');
+assert.ok(!/src="data:image\//.test(html), '模板不应内嵌占位图');
 
-// 8. 模板示例必须是虚构身份，且不引用外部真实照片
+// 8. 模板示例必须是虚构身份
 assert.ok(html.includes('林知远'), '模板应使用虚构示例姓名');
 assert.ok(html.includes('示例科技'), '模板应使用虚构示例公司');
-assert.ok(!/src="assets\/photo\.jpg"/.test(html), '模板不应引用真实照片文件');
 
 // 9. 不出现外部脚本/样式依赖（防止把用户环境带进模板）
 assert.ok(!/<link\b[^>]*href="https?:/.test(html), '模板不应引用外部样式');
@@ -56,4 +56,4 @@ assert.ok(html.includes('.photo.no-photo'), '缺少照片隐藏样式');
 assert.ok(html.includes("classList.add('no-photo')"), '缺少照片加载失败时隐藏的逻辑');
 assert.ok(html.includes("classList.remove('no-photo')"), '缺少照片加载成功时恢复的逻辑');
 
-console.log('模板自检通过：结构、工具栏、A4 打印、可编辑块、内联脚本、隐私占位、照片自动隐藏均正常。');
+console.log('模板自检通过：结构、工具栏、A4 打印、可编辑块、内联脚本、隐私示例、照片自动隐藏均正常。');
