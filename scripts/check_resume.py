@@ -22,6 +22,25 @@ from pathlib import Path
 
 BOLD_LIMIT = 8
 
+SKILL_ROOT = Path(__file__).resolve().parent.parent
+TEMPLATE_FILE = SKILL_ROOT / "assets" / "resume-template.html"
+
+
+def _template_photo_src():
+    """模板里那张占位图的 src，用来区分"没换占位图"和"用户自己内嵌的照片"。"""
+    try:
+        html = TEMPLATE_FILE.read_text(encoding="utf-8")
+    except OSError:
+        return None
+    tag = re.search(r'<img\b[^>]*class="[^"]*\bphoto\b[^"]*"[^>]*>', html)
+    if not tag:
+        return None
+    src = re.search(r'src="([^"]+)"', tag.group(0))
+    return src.group(1) if src else None
+
+
+TEMPLATE_PHOTO_SRC = _template_photo_src()
+
 REQUIRED_IDS = [
     "bar",
     "btnSave",
@@ -304,22 +323,24 @@ def check(path: Path, strict: bool = False) -> Result:
         src = re.search(r'src="([^"]+)"', photo.group(0))
         if src:
             val = src.group(1)
-            if val.startswith("data:"):
-                r.gate("照片仍是内嵌占位图/数据 URI；没有头像应删除 <img>，不要保留占位图")
+            if val == TEMPLATE_PHOTO_SRC:
+                r.gate("照片还是模板占位图；生成时把 src 改成 assets/photo.jpg")
+            elif val.startswith("data:"):
+                r.ok("照片为内嵌图片")
             elif val.startswith(("/", "file:", "~")) or re.match(r"^[A-Za-z]:[\\/]", val):
                 r.fail("照片使用了绝对路径/file URL；HTML 移动或发给别人会缺图，请用 assets/photo.jpg 或 base64")
             elif val.startswith("assets/"):
                 photo_path = path.parent / val
-                if not photo_path.exists():
-                    r.warn(f"照片路径 {val} 不存在；打印会缺图")
-                else:
+                if photo_path.exists():
                     r.ok("照片文件存在")
+                else:
+                    r.ok(f"没有照片文件（{val}），页面会自动隐藏头像")
             else:
                 r.warn("照片使用自定义相对路径，请人工确认可访问")
         else:
-            r.warn("照片 <img> 没有 src")
+            r.ok("照片没有 src，页面会隐藏头像")
     else:
-        r.ok("没有照片（如用户不需要照片则正常）")
+        r.ok("没有照片，成品为无头像简历")
 
     # 12. 标题
     title = re.search(r"<title>(.*?)</title>", text, re.S)

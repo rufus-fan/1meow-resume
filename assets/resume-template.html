@@ -32,6 +32,7 @@ b{font-weight:600}
 .contact{font-size:calc(var(--fs) - .4pt);line-height:1.55;color:var(--faint)}
 .contact .tel{color:var(--ink);font-weight:500}
 .photo{display:block;width:21mm;height:25.2mm;object-fit:cover;border:.5pt solid var(--line)}
+.photo.no-photo{display:none} /* 图片文件缺失时由脚本加上，成品按无头像显示 */
 .rule-double{margin-top:3.5mm;border-top:1.1pt solid var(--ink)}
 .rule-double::after{content:'';display:block;border-top:.5pt solid var(--ink);margin-top:1.2pt}
 
@@ -504,6 +505,16 @@ document.getElementById('btnPrint').addEventListener('click',()=>{
 });
 btnZoom.addEventListener('click',()=>{actualSize=!actualSize;fitScreen()});
 btnDiscard.addEventListener('click',()=>{clearDraft();dirty=false;location.reload()});
+
+/* 照片：文件找不到或加载失败时隐藏，成品直接显示为无头像简历 */
+const photoEl=document.querySelector('.photo');
+if(photoEl){
+  const showPhoto=()=>photoEl.classList.remove('no-photo');
+  const hidePhoto=()=>photoEl.classList.add('no-photo');
+  photoEl.addEventListener('load',showPhoto);
+  photoEl.addEventListener('error',hidePhoto);
+  if(photoEl.complete&&photoEl.naturalWidth===0)hidePhoto();
+}
 
 noBreak(page);
 normalizeColors(page);
