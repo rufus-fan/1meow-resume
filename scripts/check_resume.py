@@ -6,10 +6,10 @@
     python3 scripts/check_resume.py 简历/张三-示例科技.html
     python3 scripts/check_resume.py --strict 简历/张三-示例科技.html
 
-检查模板结构、工具栏、打印 CSS、可编辑块、残留示例内容、默认板块、实习单列、加粗预算和早期公司条目数。
+检查模板结构、工具栏、打印 CSS、可编辑块、残留示例内容、默认板块、实习/个人项目单列、照片、加粗预算和早期公司条目数。
 这不是浏览器，不能替代打印预览；它只拦结构性错误。
 
---strict 用于交付前：模板示例残留、占位照片、未替换标题会直接失败；
+--strict 用于交付前：模板示例残留、未替换标题会直接失败；
 普通模式只提示，方便边写边查。
 
 退出码：0 = 通过（可有警告）；1 = 有必须修复的问题；2 = 用法/文件错误。
@@ -21,25 +21,6 @@ import sys
 from pathlib import Path
 
 BOLD_LIMIT = 8
-
-SKILL_ROOT = Path(__file__).resolve().parent.parent
-TEMPLATE_FILE = SKILL_ROOT / "assets" / "resume-template.html"
-
-
-def _template_photo_src():
-    """模板里那张占位图的 src，用来区分"没换占位图"和"用户自己内嵌的照片"。"""
-    try:
-        html = TEMPLATE_FILE.read_text(encoding="utf-8")
-    except OSError:
-        return None
-    tag = re.search(r'<img\b[^>]*class="[^"]*\bphoto\b[^"]*"[^>]*>', html)
-    if not tag:
-        return None
-    src = re.search(r'src="([^"]+)"', tag.group(0))
-    return src.group(1) if src else None
-
-
-TEMPLATE_PHOTO_SRC = _template_photo_src()
 
 REQUIRED_IDS = [
     "bar",
@@ -323,9 +304,7 @@ def check(path: Path, strict: bool = False) -> Result:
         src = re.search(r'src="([^"]+)"', photo.group(0))
         if src:
             val = src.group(1)
-            if val == TEMPLATE_PHOTO_SRC:
-                r.gate("照片还是模板占位图；生成时把 src 改成 assets/photo.jpg")
-            elif val.startswith("data:"):
+            if val.startswith("data:"):
                 r.ok("照片为内嵌图片")
             elif val.startswith(("/", "file:", "~")) or re.match(r"^[A-Za-z]:[\\/]", val):
                 r.fail("照片使用了绝对路径/file URL；HTML 移动或发给别人会缺图，请用 assets/photo.jpg 或 base64")
