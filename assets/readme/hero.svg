@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="hero-title hero-desc">
+  <title id="hero-title">1meow-resume — 中文简历 Agent Skill</title>
+  <desc id="hero-desc">左侧是项目名称与价值说明：把零散经历整理成一份可投递的中文简历；右侧是一页简历的缩略示意，纸色底、宋体姓名、双线分隔与分节。</desc>
+
+  <rect width="1200" height="420" fill="#FAF7F2"/>
+
+  <g id="title-block">
+    <text x="64" y="86" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="17" letter-spacing="2" fill="#5F594F">AGENT SKILL · 中文简历</text>
+    <text x="64" y="168" font-family="Georgia, 'Songti SC', 'STSong', 'SimSun', serif" font-size="72" font-weight="700" letter-spacing="-0.5" fill="#1A1815">1meow-resume</text>
+    <line x1="64" y1="192" x2="600" y2="192" stroke="#1A1815" stroke-width="1.4"/>
+    <line x1="64" y1="195.5" x2="600" y2="195.5" stroke="#1A1815" stroke-width="0.7"/>
+    <text x="64" y="236" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="22" fill="#1A1815">把零散经历，整理成一份可投递的中文简历。</text>
+    <text x="64" y="302" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="18" fill="#5F594F">深挖最近两段 <tspan fill="#8F877A">→</tspan> 匹配 JD <tspan fill="#8F877A">→</tspan> 提炼 <tspan fill="#8F877A">→</tspan> <tspan fill="#2C4A6E">可编辑 A4 HTML</tspan></text>
+    <text x="64" y="362" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" letter-spacing="1.2" fill="#5F594F">MIT · 一套模板 · 示例为虚构身份</text>
+  </g>
+
+  <g id="resume-artifact">
+    <rect x="812" y="50" width="340" height="320" fill="#F2EDE4" stroke="#DED7C9"/>
+    <rect x="800" y="62" width="340" height="320" fill="#FFFFFF" stroke="#D9D2C4"/>
+
+    <text x="826" y="116" font-family="Georgia, 'Songti SC', 'STSong', 'SimSun', serif" font-size="27" font-weight="700" letter-spacing="2" fill="#1A1815">林知远</text>
+    <rect x="826" y="128" width="54" height="5" fill="#E0D9CC"/>
+    <rect x="890" y="128" width="72" height="5" fill="#E0D9CC"/>
+    <rect x="972" y="128" width="44" height="5" fill="#E0D9CC"/>
+    <line x1="826" y1="149" x2="1114" y2="149" stroke="#1A1815" stroke-width="1.2"/>
+    <line x1="826" y1="152.5" x2="1114" y2="152.5" stroke="#1A1815" stroke-width="0.6"/>
+
+    <text x="826" y="180" font-family="'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="18" font-weight="600" letter-spacing="2" fill="#1A1815">个人总结</text>
+    <line x1="930" y1="177" x2="1114" y2="177" stroke="#CFC7B8"/>
+    <rect x="826" y="194" width="250" height="5" fill="#E5DED1"/>
+    <rect x="826" y="206" width="212" height="5" fill="#E5DED1"/>
+
+    <text x="826" y="242" font-family="'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="18" font-weight="600" letter-spacing="2" fill="#1A1815">工作经历</text>
+    <line x1="930" y1="239" x2="1114" y2="239" stroke="#CFC7B8"/>
+    <rect x="826" y="256" width="96" height="6" fill="#C9C0B0"/>
+    <rect x="1066" y="256" width="48" height="5" fill="#DFD8CA"/>
+    <rect x="826" y="276" width="10" height="2" fill="#8F877A"/>
+    <rect x="844" y="274" width="238" height="5" fill="#E5DED1"/>
+    <rect x="826" y="292" width="10" height="2" fill="#8F877A"/>
+    <rect x="844" y="290" width="196" height="5" fill="#E5DED1"/>
+    <rect x="826" y="308" width="10" height="2" fill="#8F877A"/>
+    <rect x="844" y="306" width="120" height="5" fill="#E5DED1"/>
+    <rect x="972" y="306" width="84" height="5" fill="#1A1815"/>
+
+    <text x="826" y="344" font-family="'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="18" font-weight="600" letter-spacing="2" fill="#1A1815">教育经历</text>
+    <line x1="930" y1="341" x2="1114" y2="341" stroke="#CFC7B8"/>
+    <rect x="826" y="356" width="168" height="5" fill="#E5DED1"/>
+  </g>
+</svg>
