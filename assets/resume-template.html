@@ -47,6 +47,7 @@ b{font-weight:600}
 .role{font-weight:var(--fw);margin-left:1.2em} /* 与公司名同字号，只靠字重区分：字号不同的话，页面被缩放显示时两种字会取整到不同的像素行，看着不齐 */
 .when{font-size:calc(var(--fs) - .5pt);color:var(--faint);white-space:nowrap} /* 日期沿用正文字体 */
 .ctx{font-size:calc(var(--fs) - .7pt);color:var(--faint);margin-top:.4mm;line-height:1.45;break-after:avoid;text-wrap:pretty}
+.ctx:empty:not(:focus){display:none} /* 业务背景清空后整行不占位；浏览器残留的 <br> 由脚本在失焦 / 保存时清掉 */
 .story{margin-top:var(--bullet-gap)}
 .story p{padding-left:3.8mm;text-indent:-3.8mm;margin-top:var(--bullet-gap);break-inside:avoid;text-wrap:pretty}
 .story p::before{content:'–';display:inline-block;width:3.8mm;text-indent:0;color:var(--dash)} /* 横杠占固定宽度的一列，第一行文字与折行严格对齐；text-indent:0 抵消从段落继承来的负缩进，否则横杠会被推出页边距 */
@@ -228,6 +229,11 @@ function noBreak(root){
     node.replaceWith(frag);
   }
 }
+function dropEmptyCtx(root){ // 业务背景行清空后整行去掉（只剩 <br> 也算空），不留占位空行
+  let n=0;
+  root.querySelectorAll('.ctx').forEach(p=>{if(p.textContent.trim())return;p.remove();n++});
+  return n;
+}
 
 /* ── 草稿：修改先暂存在本浏览器，刷新不丢；写回文件后清除 ── */
 function hash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return String(h)}
@@ -262,6 +268,7 @@ function serialize(){ // 从页面副本输出：去掉工具栏的临时状态�
   p.querySelectorAll('.nw.open').forEach(x=>x.classList.remove('open'));
   noBreak(p);
   normalizeColors(p);
+  dropEmptyCtx(p);
   return '<!doctype html>\n'+root.outerHTML;
 }
 function saved(msg){dirty=false;clearTimeout(draftTimer);clearDraft();btnDiscard.hidden=true;setStatus(msg||'已保存到文件',true)} // 停掉还没触发的自动暂存
@@ -437,6 +444,10 @@ page.addEventListener('keydown',e=>{
     const sel=window.getSelection(),p=currentParagraph();
     if(sel&&sel.isCollapsed&&p&&levelOf(p)>0&&atParagraphStart(p,sel.getRangeAt(0))){e.preventDefault();shiftLevel(-1);return}
   }
+  if(e.key==='Backspace'&&el.classList.contains('ctx')){ // 空的业务背景行：退格直接删掉整行
+    const sel=window.getSelection();
+    if(sel&&sel.isCollapsed&&!el.textContent.trim()){e.preventDefault();el.remove();markDirty();updateToolbarState();return}
+  }
   if(e.key==='Enter'&&!e.shiftKey){
     const p=currentParagraph(),empty=p&&!p.textContent.trim(),lv=p?levelOf(p):-1;
     if(el.classList.contains('contact')){e.preventDefault();document.execCommand('insertLineBreak')}             // 联系方式里只换行
@@ -475,6 +486,9 @@ page.addEventListener('focusout',e=>{
     if(el.contains(document.activeElement))return;
     el.querySelectorAll('.nw.open').forEach(x=>x.classList.remove('open'));
     if(sanitize(el))markDirty();
+    if(el.classList.contains('ctx')&&el.parentNode&&!el.textContent.trim()){ // 清空的业务背景行整行移除，不留空行
+      el.remove();markDirty();setStatus('空的业务背景行已删除');updateToolbarState();
+    }
   },0);
 });
 page.addEventListener('focusin',()=>{try{document.execCommand('defaultParagraphSeparator',false,'p')}catch(e){}});
@@ -500,7 +514,7 @@ document.getElementById('btnSave').addEventListener('click',save);
 document.getElementById('btnDownload').addEventListener('click',()=>{download(serialize());setStatus('已下载，请用它替换原文件')});
 document.getElementById('btnPrint').addEventListener('click',()=>{
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur(); // 先结束编辑，再整理标记
-  noBreak(page);normalizeColors(page);
+  noBreak(page);normalizeColors(page);dropEmptyCtx(page);
   if(window.confirm('导出 PDF 时请确认这几项：\n\n1. 目标打印机：另存为 PDF\n2. 页面：所有页面（不要选「仅限奇数页」之类）\n3. 纸张 A4，边距「默认」，关闭「页眉和页脚」\n4. 想要米色纸面：勾选「背景图形」；不勾选就是纯白纸面\n\n都设好后保存。是否现在打开打印窗口？'))window.print();
 });
 btnZoom.addEventListener('click',()=>{actualSize=!actualSize;fitScreen()});

@@ -245,6 +245,18 @@ def check(path: Path, strict: bool = False) -> Result:
     else:
         r.ok(f"含加粗的要点 {len(bold_points)} 条（上限 {BOLD_LIMIT}）")
 
+    # 8c. 空的业务背景行：不打印内容，但会多一道空行
+    empty_ctx = re.findall(
+        r'<p\b[^>]*class="[^"]*\bctx\b[^"]*"[^>]*>\s*(?:<br\s*/?>)?\s*</p>', text
+    )
+    if empty_ctx:
+        r.warn(
+            f"发现 {len(empty_ctx)} 处空的业务背景行（.ctx）；"
+            "没有内容就删掉整个 <p>，不要留 <br> 占位"
+        )
+    else:
+        r.ok("没有空的业务背景行")
+
     # 9. 每段条目数量（粗查）
     for m in re.finditer(r"<article\b[^>]*>(.*?)</article>", text, re.S):
         block = m.group(1)

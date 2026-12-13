@@ -56,4 +56,9 @@ assert.ok(html.includes('.photo.no-photo'), '缺少照片隐藏样式');
 assert.ok(html.includes("classList.add('no-photo')"), '缺少照片加载失败时隐藏的逻辑');
 assert.ok(html.includes("classList.remove('no-photo')"), '缺少照片加载成功时恢复的逻辑');
 
-console.log('模板自检通过：结构、工具栏、A4 打印、可编辑块、内联脚本、隐私示例、照片自动隐藏均正常。');
+// 11. 空的业务背景行（ctx）不占位：CSS 隐藏 + 脚本清理
+assert.ok(html.includes('.ctx:empty'), '缺少空 ctx 的隐藏规则');
+assert.ok(script[1].includes('dropEmptyCtx'), '缺少空 ctx 清理函数');
+assert.ok(script[1].includes("classList.contains('ctx')"), '缺少清空 ctx 时的整行移除');
+
+console.log('模板自检通过：结构、工具栏、A4 打印、可编辑块、内联脚本、隐私示例、照片自动隐藏、空 ctx 清理均正常。');
