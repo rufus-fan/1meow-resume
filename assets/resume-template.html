@@ -48,6 +48,9 @@ b{font-weight:600}
 .when{font-size:calc(var(--fs) - .5pt);color:var(--faint);white-space:nowrap} /* 日期沿用正文字体 */
 .ctx{font-size:calc(var(--fs) - .7pt);color:var(--faint);margin-top:.4mm;line-height:1.45;break-after:avoid;text-wrap:pretty}
 .ctx:empty:not(:focus){display:none} /* 业务背景清空后整行不占位；浏览器残留的 <br> 由脚本在失焦 / 保存时清掉 */
+.ctx-add{margin-left:auto;margin-right:1mm;font-family:inherit;font-size:calc(var(--fs) - 2.5pt);line-height:1.3;color:var(--faint);background:transparent;border:.4pt dashed var(--line);border-radius:2px;padding:.2mm 1.4mm;cursor:pointer;opacity:.7}
+.ctx-add:hover,.ctx-add:focus-visible{background:rgba(44,74,110,.07);opacity:1}
+@media print{.ctx-add{display:none}} /* 加回来的按钮只在屏幕上出现，不打印 */
 .story{margin-top:var(--bullet-gap)}
 .story p{padding-left:3.8mm;text-indent:-3.8mm;margin-top:var(--bullet-gap);break-inside:avoid;text-wrap:pretty}
 .story p::before{content:'–';display:inline-block;width:3.8mm;text-indent:0;color:var(--dash)} /* 横杠占固定宽度的一列，第一行文字与折行严格对齐；text-indent:0 抵消从段落继承来的负缩进，否则横杠会被推出页边距 */
@@ -234,6 +237,43 @@ function dropEmptyCtx(root){ // 业务背景行清空后整行去掉（只剩 <b
   root.querySelectorAll('.ctx').forEach(p=>{if(p.textContent.trim())return;p.remove();n++});
   return n;
 }
+function workEntries(){ // 只有「工作经历」里的条目才该有业务背景行
+  const out=[];
+  page.querySelectorAll('section.sec').forEach(sec=>{
+    const h=sec.querySelector('.sec-h');
+    if(h&&h.textContent.trim()==='工作经历')out.push(...sec.querySelectorAll('.entry'));
+  });
+  return out;
+}
+function removeEmptyCtx(el){ // 空的业务背景行整行移除，并让公司行里的加回按钮出现
+  if(!el||!el.parentNode||el.textContent.trim())return false;
+  el.remove();syncCtxAdders();markDirty();
+  setStatus('空的业务背景行已删除，可点公司行里的「＋ 业务背景」加回');updateToolbarState();
+  return true;
+}
+function addCtx(entry){ // 加回一条业务背景行，光标放在冒号后面
+  const head=entry.querySelector('.head');if(!head)return;
+  const p=document.createElement('p');
+  p.className='ctx edit';p.setAttribute('contenteditable','true');p.textContent='业务背景：';
+  head.after(p);
+  syncCtxAdders();
+  p.focus();
+  const r=document.createRange();r.selectNodeContents(p);r.collapse(false);
+  const s=window.getSelection();s.removeAllRanges();s.addRange(r);
+  markDirty();updateToolbarState();setStatus('已加回业务背景行，接着输入就行');
+}
+function syncCtxAdders(){ // 缺业务背景行的工作经历，在公司行里放一个小按钮；有 ctx 就收起
+  workEntries().forEach(entry=>{
+    let b=entry.querySelector('.head > .ctx-add');
+    if(entry.querySelector(':scope > .ctx')){if(b)b.remove();return}
+    if(b)return;
+    b=document.createElement('button');
+    b.type='button';b.className='ctx-add';b.textContent='＋ 业务背景';b.title='给这条经历加回业务背景行';
+    b.addEventListener('click',()=>addCtx(entry));
+    const head=entry.querySelector('.head'),when=head.querySelector('.when');
+    if(when)head.insertBefore(b,when);else head.append(b); // 按钮放在日期左边，日期仍贴右边
+  });
+}
 
 /* ── 草稿：修改先暂存在本浏览器，刷新不丢；写回文件后清除 ── */
 function hash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return String(h)}
@@ -266,6 +306,7 @@ function serialize(){ // 从页面副本输出：去掉工具栏的临时状态�
   root.querySelector('#btnZoom').textContent='适合宽度';
   root.querySelectorAll('.bar button.on').forEach(b=>b.classList.remove('on'));
   p.querySelectorAll('.nw.open').forEach(x=>x.classList.remove('open'));
+  p.querySelectorAll('.ctx-add').forEach(b=>b.remove()); // 按钮只是编辑时的交互，不写进文件
   noBreak(p);
   normalizeColors(p);
   dropEmptyCtx(p);
@@ -446,7 +487,7 @@ page.addEventListener('keydown',e=>{
   }
   if(e.key==='Backspace'&&el.classList.contains('ctx')){ // 空的业务背景行：退格直接删掉整行
     const sel=window.getSelection();
-    if(sel&&sel.isCollapsed&&!el.textContent.trim()){e.preventDefault();el.remove();markDirty();updateToolbarState();return}
+    if(sel&&sel.isCollapsed&&!el.textContent.trim()){e.preventDefault();removeEmptyCtx(el);return}
   }
   if(e.key==='Enter'&&!e.shiftKey){
     const p=currentParagraph(),empty=p&&!p.textContent.trim(),lv=p?levelOf(p):-1;
@@ -472,7 +513,7 @@ document.addEventListener('drop',e=>e.preventDefault());
 // 回车拆段、粘贴、撤销这类会改变结构的操作之后清一次；逐字打字不碰结构（输入法上屏后由光标变化触发清理）
 const TYPING=/^insert(Text|Composition|FromComposition)$|^delete(Content|Word)(Backward|Forward)$/;
 page.addEventListener('input',e=>{
-  markDirty();updateToolbarState();
+  markDirty();updateToolbarState();syncCtxAdders();
   const el=e.target.closest('.edit');
   if(el&&!e.isComposing&&e.inputType&&!TYPING.test(e.inputType))sanitize(el);
 });
@@ -486,9 +527,7 @@ page.addEventListener('focusout',e=>{
     if(el.contains(document.activeElement))return;
     el.querySelectorAll('.nw.open').forEach(x=>x.classList.remove('open'));
     if(sanitize(el))markDirty();
-    if(el.classList.contains('ctx')&&el.parentNode&&!el.textContent.trim()){ // 清空的业务背景行整行移除，不留空行
-      el.remove();markDirty();setStatus('空的业务背景行已删除');updateToolbarState();
-    }
+    if(el.classList.contains('ctx'))removeEmptyCtx(el); // 清空的业务背景行整行移除，不留空行
   },0);
 });
 page.addEventListener('focusin',()=>{try{document.execCommand('defaultParagraphSeparator',false,'p')}catch(e){}});
@@ -538,6 +577,7 @@ restoreDraft();
 noBreak(page); // 恢复的草稿里可能有打到一半的外壳
 normalizeColors(page);
 page.querySelectorAll('.nw.open').forEach(x=>x.classList.remove('open'));
+syncCtxAdders();
 fitScreen();
 updateToolbarState();
 })();

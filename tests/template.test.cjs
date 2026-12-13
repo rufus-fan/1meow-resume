@@ -60,5 +60,8 @@ assert.ok(html.includes("classList.remove('no-photo')"), '缺少照片加载成�
 assert.ok(html.includes('.ctx:empty'), '缺少空 ctx 的隐藏规则');
 assert.ok(script[1].includes('dropEmptyCtx'), '缺少空 ctx 清理函数');
 assert.ok(script[1].includes("classList.contains('ctx')"), '缺少清空 ctx 时的整行移除');
+assert.ok(script[1].includes('.ctx-add'), '缺少加回业务背景行的按钮');
+assert.ok(html.includes('@media print{.ctx-add{display:none}}'), '加回按钮不应打印');
+assert.ok(script[1].includes('syncCtxAdders'), '缺少按钮状态同步');
 
 console.log('模板自检通过：结构、工具栏、A4 打印、可编辑块、内联脚本、隐私示例、照片自动隐藏、空 ctx 清理均正常。');
