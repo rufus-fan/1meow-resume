@@ -7,17 +7,57 @@ ASSETS = Path(__file__).resolve().parents[1] / "assets"
 BASE = ASSETS / "resume-template.html"
 
 
+LAYOUTS = ("classic", "business", "timeline", "executive", "swiss")
+SECTION = r'<section class="sec">.*?</section>'
+
+
+def structure(main, layout):
+    # Keep positions in the document so edits survive a round trip.
+    rail = re.search(r'<aside class="rail">(.*?)</aside>', main, re.S)
+    if rail:
+        header, _, body = rail[1].partition("</header>")
+        blocks = re.findall(SECTION, body, re.S)
+        main = main.replace(rail[0], header + "</header>", 1)
+        for index, block in enumerate(blocks):
+            marker = f"<!--rail-{index}-->"
+            if marker in main:
+                main = main.replace(marker, block, 1)
+            else:
+                main = main.replace("</main>", block + "</main>")
+        main = re.sub(r'<!--rail-\d+-->', '', main)
+    main = main.replace('<div class="brief">', '').replace('<!--end-brief--></div>', '')
+    if layout == "executive":
+        return re.sub(SECTION, lambda m: '<div class="brief">' + m[0] +
+                      '<!--end-brief--></div>' if '>个人总结</h2>' in m[0] else m[0], main, flags=re.S)
+    if layout != "swiss":
+        return main
+    header = re.search(r'<header class="masthead">.*?</header>', main, re.S)
+    if not header:
+        raise ValueError("双栏模板需要标准 masthead 报头")
+    side = []
+
+    def move(match):
+        if not re.search(r'>(个人总结|教育经历|专业技能|技能特长|语言能力)</h2>', match[0]):
+            return match[0]
+        side.append(match[0])
+        return f"<!--rail-{len(side)-1}-->"
+
+    main = re.sub(SECTION, move, main, flags=re.S)
+    return main.replace(header[0], '<aside class="rail">' + header[0] + ''.join(side) + '</aside>', 1)
+
+
 def render(layout, source=BASE):
     shell = BASE.read_text(encoding="utf-8")
     content = source.read_text(encoding="utf-8")
+    content = re.sub(r'<main class="page" style="(?:zoom:[^"]*)?">', '<main class="page">', content)
     for pattern in (r'<main class="page">.*?</main>', r'<title>.*?</title>'):
         matches = re.findall(pattern, content, re.S)
         if len(matches) != 1:
             raise ValueError("需要标准 1meow 简历，含一个 main.page 和一个 title")
-        shell = re.sub(pattern, lambda _: matches[0], shell, count=1, flags=re.S)
+        shell = re.sub(pattern, lambda _: structure(matches[0], layout) if pattern.startswith("<main") else matches[0], shell, count=1, flags=re.S)
     if layout == "classic":
         return shell
-    if layout not in ("business", "timeline"):
+    if layout not in LAYOUTS:
         raise ValueError(layout)
     css = (ASSETS / "layouts" / (layout + ".css")).read_text(encoding="utf-8")
     return shell.replace("</style>", css + "</style>", 1).replace(
@@ -26,7 +66,7 @@ def render(layout, source=BASE):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--layout", choices=["classic", "business", "timeline"], required=True)
+    parser.add_argument("--layout", choices=LAYOUTS, required=True)
     parser.add_argument("--source", type=Path, default=BASE)
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
