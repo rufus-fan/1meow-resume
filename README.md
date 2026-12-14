@@ -35,11 +35,17 @@ cp -R 1meow-resume/. ~/.claude/skills/1meow-resume/
 
 ### 其他对话式 AI
 
-上传 `SKILL.md`、`references/` 下的全部 Markdown、`assets/resume-template.html`，然后说：
+上传 `assets/layouts/`、`SKILL.md`、`references/` 下的全部 Markdown、`assets/resume-template.html`，然后说：
 
 ```text
 请完整阅读 SKILL.md 和 references，按这套工作流帮我梳理经历、匹配 JD、生成可编辑简历。
 ```
+
+## 简历版式
+
+支持三套版式，按用户明确指定、简历偏好、默认经典版的顺序选择。经典纸色 classic 沿用原版，商务单栏 business 适合网申和综合投递，时间轴 timeline 将岗位单列，适合突出晋升和职责变化。仅换版时复用原文，无需重新访谈。
+
+在 skill 根目录运行 `python3 scripts/render_layout.py --layout business 简历/姓名-商务.html`，再填入真实内容。已有同系列 HTML 时加 `--source 原简历.html` 保留标题及正文。换版另存新文件，照片沿用输出目录下的 assets/photo.jpg。用户要对比时分别生成两份。无 Python 时复制 assets/resume-template.html，将对应 assets/layouts/<版式英文名>.css 追加到 </style> 前，classic 无需追加。
 
 ## 使用
 
