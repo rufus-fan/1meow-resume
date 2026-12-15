@@ -1,10 +1,36 @@
-# HTML 模板：只换内容，不改设计
+# HTML 模板与共享编辑器
 
-本期只有一套模板：`assets/resume-template.html`。字体、字号、行距、边距、颜色、工具栏、打印逻辑都已定稿。生成新简历时，复制模板，替换文字内容。**不改模板外壳**（CSS、工具栏、脚本、`.page`/`.bar`）；内容块可以按需增删 `section`/`article`，但要复用模板现有 class。板块级结构只有“项目经历”需要用户确认；个人项目和实习固定单列，不需要确认。
+支持九套版式，按用户明确指定、简历偏好、默认经典版的顺序选择。经典纸色 classic 沿用原版，商务单栏 business 适合网申和综合投递，时间轴 timeline 将岗位单列，适合突出晋升和职责变化。仅换版时复用原文，无需重新访谈。
+
+**深蓝商务双栏 navy** 用深蓝通栏、圆形照片和白底正文。左栏放姓名、联系信息、教育和技能，右栏优先呈现职业概述与经历。可把简短成果、证书或作品链接独立放在侧栏，长案例放正文。打印时打开背景图形。
+
+**苹果风 apple** 用浅灰报头、左置圆形照片、蓝色岗位和细分隔线。可在姓名下写目标岗位，配合短概述与产品案例。无照片时自动收起照片位。
+
+**最初的简约单栏 clean** 用白底、深青色标题和横线。姓名与目标岗位分列左右，经历按时间倒序，适合集中展示项目与结果。用户说“最初的模板”时选 clean，原有米色经典版仍为 classic。
+
+由模型按需求生成独立 HTML，共用编辑、撤销、保存、照片和打印功能。每版可以独立规划板块名称、顺序、数量和内容密度。无需一键切换。可在 .who 内姓名之后添加 `<div class="target edit" contenteditable="true">产品经理</div>`。双栏可用 `<section class="sec" data-column="side">` 或 `data-column="main"` 指定任意板块归属，未指定的自定义板块默认放正文。
+
+所有版式的报头优先展示“电话：13800000000”“邮箱：name@example.com”，再放个人网站或作品集，随后放其他个人信息。现居地可省略，仅在有助于判断到岗地点或用户要求时放在报头信息末尾，如“现居：杭州”。每项都要有可见标签。作品链接标“作品集”，不要猜测网址用途。删除空字段。标题、经历、项目和时间轴前不加装饰性序号，保留真实日期、业绩、型号和名称中的数字。
+
+**手绘留白 doodle** 适合创意投递。使用 `--layout doodle`，真实照片旁的小人随照片自动显隐。个人总结放在首节，建议用两三句介绍产品成果和管理经验。
+
+**成果前置 executive** 用于产品负责人、管理岗和 AI 产品岗。报头下加可编辑的目标岗位。将个人总结写成 2–3 个独立的 `<p><strong>关键结果</strong>行动和业务背景</p>`，每项只写一个案例。数字须有来源，缺少数字用具体交付物。工作经历保留时间与职责。只换版时保留原文。
+
+**非对称双栏 swiss** 适合发给业务负责人阅读。左栏放报头、个人总结、教育和技能，右栏放工作、项目、实习。联系方式分行，左栏尽量在一页内结束。自动解析场景优先选单栏。
+
+在 Skill 根目录执行以下命令，省略 `--source 原简历.html` 可从示例开始。先填完标准 HTML 的所有板块，再用生成器换版，确保新增板块进入正确的栏。换版另存，照片沿用输出目录下的 assets/photo.jpg。无 Python 时，executive 需用 div.brief 包裹个人总结并在闭合前放置 `<!--end-brief-->`，swiss 和 navy 需将报头和上述侧栏板块移入 aside.rail，在各板块原位置依次留 `<!--rail-0-->` 等不可见的定位注释。将对应 assets/layouts 下的 CSS 追加到 `</style>` 前，classic 无需追加。
+
+```sh
+python3 scripts/render_layout.py --layout navy --source 原简历.html 简历/姓名-深蓝双栏.html
+python3 scripts/render_layout.py --layout apple --source 原简历.html 简历/姓名-苹果风.html
+python3 scripts/render_layout.py --layout clean --source 原简历.html 简历/姓名-简约单栏.html
+python3 scripts/render_layout.py --layout executive --source 原简历.html 简历/姓名-成果.html
+python3 scripts/render_layout.py --layout swiss --source 原简历.html 简历/姓名-双栏.html
+```
 
 ## 模板里已经有什么
 
-- A4 单栏版式，纸色 `#FAF7F2`，宋体标题 + 苹方正文；
+- 经典版为 A4 单栏，纸色 `#FAF7F2`，宋体标题 + 苹方正文；
 - 姓名、联系方式、照片报头；
 - 小节标题、公司/职位/日期行、业务背景行、一级/二级条目；
 - 编辑工具栏：保存、下载 HTML、打印/导出 PDF、撤销/重做、黑/蓝改色、加粗、斜体、降一级/升一级、适合宽度；
@@ -14,19 +40,19 @@
 
 这套模板是“内容可编辑、格式不可编辑”：字体和字号固定，只开放颜色（黑/蓝）、加粗、斜体、条目层级。这是刻意设计的，避免用户或 Agent 每次改版式导致打印走样。
 
-如果用户要求改字体、字号、行距、页边距或换模板：先说明本期只有这一套定稿模板，单独改这些会破坏打印规范；可以调整内容长度、条目层级、加粗/颜色，或在交付时说明“这版按模板规范，不能单独放大字号”。不要私自改 CSS，也不要为了满足一次要求生成第二套版式。
+- 由模型分别输出内置版式，保留统一编辑和打印逻辑，不临时修改字号、间距。
 
 ## 生成步骤
 
-1. 复制 `assets/resume-template.html` 到 `简历/<姓名>-<公司>.html`。
-2. 替换报头：姓名、电话、邮箱、网站、年龄/籍贯/现居、照片。
+1. 按上方命令生成所选版式。
+2. 替换报头：姓名、电话、邮箱、网站、年龄/籍贯、照片。需要现居地时，在籍贯后追加 `<span class="field">现居：杭州</span>`，使用本人确认的城市。
 3. 替换个人总结（必写，2–3 行，不要删）。
 4. 替换工作经历：每段一个 `article.entry`；条目按 JD 优先级排。
 5. 有个人项目时，新建“个人项目” `section`，放在工作经历之后：每个项目一个 `article.entry`，1–2 条要点。
 6. 有实习时，新建“实习经历” `section`，放在个人项目之后（应届无正式工作时放最前）：每个实习一个 `article.entry`，1 条要点。
 7. 替换教育经历、专业技能；不需要的板块整个删掉，不要留空标题。
 8. 处理照片（见下）。
-9. 跑 `python3 "$SKILL_DIR/scripts/check_resume.py" "$WORK_DIR/简历/<姓名>-<公司>.html"`。
+9. 交付前检查标签和装饰编号，跑 `python3 "$SKILL_DIR/scripts/check_resume.py" --strict "$WORK_DIR/简历/<姓名>-<公司>.html"`。
 10. 用浏览器打开，检查编辑和打印。
 11. 交付，并说明怎么编辑、怎么导出 PDF。
 
@@ -40,13 +66,13 @@
 <header class="masthead">
   <div class="who">
     <div class="name edit" contenteditable="true">姓名</div>
-    <div class="contact edit" contenteditable="true"><span class="tel">电话 <span class="nw">13800000000</span></span> · 邮箱 name@example.com · 个人网站 example.com<br><span class="nw">30 岁</span> · 籍贯城市 · 现居城市</div>
+      <div class="contact edit" contenteditable="true"><span class="tel">电话：<span class="nw">13800000000</span></span> <span class="field">邮箱：lin.zhiyuan@example.com</span> <span class="field">个人网站：example.com</span><br class="group-break"><span class="field">年龄：29 岁</span> <span class="field">籍贯：杭州</span></div>
   </div>
   <img class="photo" src="assets/photo.jpg" alt="个人照片">
 </header>
 ```
 
-- 联系方式里用 `<br>` 分行；不要新建段落。
+- 每项用独立的 span.field 包含标签和值，电话用 span.tel。联系方式里用 `<br>` 分行；不要新建段落。
 - 电话、年龄等短数字用 `.nw` 包住，避免换行拆开。
 - `src` 写 `assets/photo.jpg`；文件不存在时页面会自动隐藏头像。
 
@@ -124,8 +150,8 @@
 1. 点"打印 / 导出 PDF"。
 2. 目标打印机选"另存为 PDF"。
 3. 纸张 A4；边距"默认"（如预览有额外白边，改选"无"）；关闭"页眉和页脚"。
-4. 想要米色纸面：勾选"背景图形"；不勾选就是纯白纸面。两种都是设计允许的，但同一批投递要统一。
-5. 边距：模板已用 `@page margin:0` + 页面 12mm 内边距留白，通常选"默认"即可；如果预览出现额外白边或因此多出一页，改选"无"。
+4. 仅经典版需要米色纸面时：勾选"背景图形"；不勾选就是纯白纸面。两种都是设计允许的，但同一批投递要统一。
+5. 边距：模板已用 `@page margin:0` + 各版式预设内边距留白，通常选"默认"即可；如果预览出现额外白边或因此多出一页，改选"无"。
 6. 保存前检查预览：页数、条目有没有被截断、照片有没有丢、最后一页是不是只有几行。
 
 模板会把未保存的修改暂存在本浏览器的 `localStorage`；共用电脑交付后，点工具栏的"放弃这些修改"或清除该站点数据，避免下一位使用者看到草稿。

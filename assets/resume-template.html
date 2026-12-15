@@ -29,7 +29,10 @@ b{font-weight:600}
 .masthead{display:flex;justify-content:space-between;align-items:stretch;gap:9mm}
 .who{display:flex;flex-direction:column;justify-content:space-between}
 .name{font-family:"Songti SC","STSong","SimSun",serif;font-weight:900;font-size:22pt;letter-spacing:.1em;line-height:1.1}
+.who{min-width:0}
+.contact{overflow-wrap:anywhere}
 .contact{font-size:calc(var(--fs) - .4pt);line-height:1.55;color:var(--faint)}
+.contact>:is(.field,.tel){margin-right:2.5mm}
 .contact .tel{color:var(--ink);font-weight:500}
 .photo{display:block;width:21mm;height:25.2mm;object-fit:cover;border:.5pt solid var(--line)}
 .photo.no-photo{display:none} /* 图片文件缺失时由脚本加上，成品按无头像显示 */
@@ -100,7 +103,7 @@ b{font-weight:600}
 @media print{#addPhoto,#cropper,.photo.no-photo{display:none!important}}
 </style>
 </head>
-<body>
+<body data-print-hint="想要米色纸面：勾选「背景图形」；不勾选就是纯白纸面">
 <div class="bar" id="bar">
   <button class="go" id="btnSave">保存</button>
   <label><input id="showPhoto" type="checkbox">显示头像</label>
@@ -129,7 +132,7 @@ b{font-weight:600}
   <header class="masthead">
     <div class="who">
       <div class="name edit" contenteditable="true">林知远</div>
-      <div class="contact edit" contenteditable="true"><span class="tel">电话 <span class="nw">13800000000</span></span> · 邮箱 lin.zhiyuan@example.com · 个人网站 example.com<br><span class="nw">29 岁</span> · 籍贯杭州 · 现居上海</div>
+      <div class="contact edit" contenteditable="true"><span class="tel">电话：<span class="nw">13800000000</span></span> <span class="field">邮箱：lin.zhiyuan@example.com</span> <span class="field">个人网站：example.com</span><br class="group-break"><span class="field">年龄：29 岁</span> <span class="field">籍贯：杭州</span></div>
     </div>
     <img class="photo" src="assets/photo.jpg" alt="个人照片">
   </header>
@@ -578,7 +581,7 @@ document.getElementById('btnDownload').addEventListener('click',()=>{download(se
 document.getElementById('btnPrint').addEventListener('click',()=>{
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur(); // 先结束编辑，再整理标记
   noBreak(page);normalizeColors(page);dropEmptyCtx(page);
-  if(window.confirm('导出 PDF 时请确认这几项：\n\n1. 目标打印机：另存为 PDF\n2. 页面：所有页面（不要选「仅限奇数页」之类）\n3. 纸张 A4，边距「默认」，关闭「页眉和页脚」\n4. 想要米色纸面：勾选「背景图形」；不勾选就是纯白纸面\n\n都设好后保存。是否现在打开打印窗口？'))window.print();
+  if(window.confirm('导出 PDF 时请确认这几项：\n\n1. 目标打印机：另存为 PDF\n2. 页面：所有页面（不要选「仅限奇数页」之类）\n3. 纸张 A4，边距「默认」，关闭「页眉和页脚」\n4. '+document.body.dataset.printHint+'\n\n都设好后保存。是否现在打开打印窗口？'))window.print();
 });
 btnZoom.addEventListener('click',()=>{actualSize=!actualSize;fitScreen()});
 btnDiscard.addEventListener('click',()=>{clearDraft();dirty=false;location.reload()});

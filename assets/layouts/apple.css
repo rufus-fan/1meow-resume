@@ -1,0 +1,19 @@
+:root{--paper:white;--ink:#242527;--blue:#396e95;--faint:#58616c;--line:#dee2e7;--dash:#8194a6;--mx:16mm;--my:12mm;--lh:1.72;--sec-gap:8mm;--entry-gap:5mm;--bullet-gap:1mm}
+body{background:#e8eaed}
+.page{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;min-height:297mm}
+.masthead{align-items:center;justify-content:flex-start;gap:7mm;background:#f5f6f7;margin:calc(-1 * var(--my)) calc(-1 * var(--mx)) 0;padding:11mm var(--mx);print-color-adjust:exact;-webkit-print-color-adjust:exact;break-inside:avoid}
+.photo,#addPhoto{order:-1;width:28mm;height:28mm;border-radius:50%;border:0;flex:none}
+.who{gap:2mm}
+.name,.sec-h{font-family:inherit;color:#191a1c;font-weight:650;letter-spacing:.04em}
+.name{font-size:29pt}
+.target{font-size:13pt;font-weight:600;color:var(--blue)}
+.contact{font-size:9.2pt}
+.rule-double{display:none}
+.sec-h{font-size:13pt}
+.role{font-weight:550;color:var(--blue)}
+.head{flex-wrap:wrap;gap:2mm}
+.when{font-size:9pt}
+.ctx{margin:1mm 0}
+.story p:not(.plain)::before{content:"•"}
+@media print{.page{min-height:0}}
+@media print{body{background:white}}
