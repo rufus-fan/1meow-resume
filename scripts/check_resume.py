@@ -85,6 +85,21 @@ class Result:
         self.passes.append(msg)
 
 
+def scan_ranges(markup):
+    """只列候选。语义、是否保留和统计口径由作者复核。"""
+    num = r"\d+(?:,\d{3})*(?:\.\d+)?"
+    unit = r"(?:万亿|万元|万人|小时|分钟|个月|工作日|ms|[%％万亿千百元人天秒单家次个倍年月款项套件分kw])?"
+    rx = re.compile(fr"{num}\s*{unit}\s*(?:[-—–~～−－﹣]|至|到)\s*{num}\s*{unit}", re.I)
+    date = r"(?:19|20)\d{2}(?:年(?:\d{1,2}月)?|[./-]\d{1,2}(?:[./-]\d{1,2})?)?"
+    dates = re.compile(fr"(?<![\d.,]){date}\s*[-—–~～至到]\s*(?:{date}|至今|现在)(?![\d万亿人次元单%％])|(?<!\d)(?:19|20)\d{{2}}-\d{{1,2}}(?:-\d{{1,2}})?(?!\d)")
+    for body in re.findall(r"<main\b[^>]*>(.*?)</main>", markup, re.S|re.I):
+        body = re.sub(r"</(?:p|div|h[1-6]|article|section)>|<br\s*/?>", "\n", body, flags=re.I)
+        for line in html_lib.unescape(re.sub(r"<[^>]+>", "", body)).splitlines():
+            clean = dates.sub(lambda m: " " * len(m[0]), line)
+            for m in rx.finditer(clean):
+                yield m[0].strip(), line[max(0,m.start()-24):m.end()+24].strip()
+
+
 def check(path: Path, strict: bool = False) -> Result:
     r = Result(strict)
     text = path.read_text(encoding="utf-8")
@@ -309,6 +324,9 @@ def check(path: Path, strict: bool = False) -> Result:
         r.gate("发现模板示例要点：" + "、".join(samples) + "；确认是否残留")
     if not leftovers and not samples:
         r.ok("没有模板示例残留")
+
+    for value, context in scan_ranges(text):
+        r.warn(f"区间待复核 [{value}] {context}（判断变化、必要范围或确认均值/中位数）")
 
     # 11. 照片
     photo = re.search(r'<img\b[^>]*class="[^"]*\bphoto\b[^"]*"[^>]*>', text)

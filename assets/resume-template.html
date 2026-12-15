@@ -90,11 +90,20 @@ b{font-weight:600}
         padding:var(--my) var(--mx);-webkit-box-decoration-break:clone;box-decoration-break:clone}
   .edit:focus{background:none}
 }
+.photo{cursor:pointer}
+#addPhoto{width:21mm;height:25.2mm;flex:none;border:1px dashed #8292a8;background:#f5f7fa;color:#345;cursor:pointer}
+#addPhoto[hidden]{display:none!important}
+#cropper{border:0;border-radius:12px;padding:22px;max-width:90vw;color:#23354a;font:14px/2 system-ui}
+#cropper::backdrop{background:#1238}
+#cropper canvas{display:block;margin:auto;background:#edf0f5}
+#cropper button{margin:10px 6px 0 0;padding:5px 16px}
+@media print{#addPhoto,#cropper,.photo.no-photo{display:none!important}}
 </style>
 </head>
 <body>
 <div class="bar" id="bar">
   <button class="go" id="btnSave">保存</button>
+  <label><input id="showPhoto" type="checkbox">显示头像</label>
   <button id="btnDownload">下载 HTML</button>
   <button class="go" id="btnPrint">打印 / 导出 PDF</button>
   <span class="sep"></span>
@@ -176,6 +185,15 @@ b{font-weight:600}
   </section>
 
 </main>
+<dialog id="cropper" aria-label="裁剪头像">
+  <input type="file" accept="image/jpeg,image/png,image/webp">
+  <p role="status"></p>
+  <canvas width="500" height="600" style="width:200px;max-width:100%"></canvas>
+  <div>缩放 <input aria-label="缩放" type="range" min="1" max="4" step=".01" value="1"></div>
+  <div>水平 <input aria-label="水平" type="range" value="50"></div>
+  <div>垂直 <input aria-label="垂直" type="range" value="50"></div>
+  <button type="button" disabled>应用</button><button type="button">取消</button>
+</dialog>
 <script>
 (function(){
 'use strict';
@@ -302,6 +320,12 @@ function idbSet(k,v){return idbOpen().then(db=>new Promise((resolve,reject)=>{co
 function writeToFile(handle,html){return handle.createWritable().then(w=>w.write(new Blob([html],{type:'text/html'})).then(()=>w.close()))}
 function serialize(){ // 从页面副本输出：去掉工具栏的临时状态，颜色统一写成样式类
   const root=document.documentElement.cloneNode(true),p=root.querySelector('.page');
+  const portrait=p.querySelector('.photo');
+  p.querySelector('#addPhoto')?.remove();
+  root.querySelector('#cropper').removeAttribute('open');
+  if(portrait && (!document.querySelector('#showPhoto').checked || !page.querySelector('.photo').naturalWidth)){
+    portrait.removeAttribute('src');portrait.classList.add('no-photo');
+  }
   p.style.zoom='';root.querySelector('#status').textContent='';root.querySelector('#btnDiscard').hidden=true;
   root.querySelector('#btnZoom').textContent='适合宽度';
   root.querySelectorAll('.bar button.on').forEach(b=>b.classList.remove('on'));
@@ -559,21 +583,65 @@ document.getElementById('btnPrint').addEventListener('click',()=>{
 btnZoom.addEventListener('click',()=>{actualSize=!actualSize;fitScreen()});
 btnDiscard.addEventListener('click',()=>{clearDraft();dirty=false;location.reload()});
 
-/* 照片：文件找不到或加载失败时隐藏，成品直接显示为无头像简历 */
-const photoEl=document.querySelector('.photo');
-if(photoEl){
-  const showPhoto=()=>photoEl.classList.remove('no-photo');
-  const hidePhoto=()=>photoEl.classList.add('no-photo');
-  photoEl.addEventListener('load',showPhoto);
-  photoEl.addEventListener('error',hidePhoto);
-  if(photoEl.complete&&photoEl.naturalWidth===0)hidePhoto();
-}
-
 noBreak(page);
 normalizeColors(page);
 baseHash=hash(page.innerHTML);
 showLastSaved(); // 先提示上次存到了哪儿；下面如果有草稿要恢复，恢复提示会盖过它
 restoreDraft();
+;(()=>{
+const show=document.querySelector('#showPhoto'), img=page.querySelector('.photo');
+if(!img)return;
+page.querySelectorAll('#addPhoto').forEach(el=>el.remove());
+const add=document.createElement('button');
+add.type='button';add.id='addPhoto';add.textContent='＋ 上传头像';add.hidden=true;
+img.after(add);img.tabIndex=0;img.setAttribute('role','button');img.setAttribute('aria-label','更换头像');
+const dlg=document.querySelector('#cropper'), canvas=dlg.querySelector('canvas');
+const [file,z,x,y]=dlg.querySelectorAll('input'),[ok,cancel]=dlg.querySelectorAll('button');
+const msg=dlg.querySelector('p'), ctx=canvas.getContext('2d');
+let source, seq=0;
+
+function sync(){
+ const ready=img.naturalWidth>0 && !!img.getAttribute('src');
+ if(show.checked && ready)img.classList.remove('no-photo');
+ else img.classList.add('no-photo');
+ add.hidden=!show.checked||ready;
+}
+show.checked=!!img.getAttribute('src')&&!img.classList.contains('no-photo');
+img.onload=()=>{if(!img.hasAttribute('data-off'))show.checked=true;sync()};
+img.onerror=()=>{if(!img.hasAttribute('data-off'))show.checked=false;sync()};
+if(img.complete&&!img.naturalWidth)show.checked=false;
+show.onchange=()=>{
+ img.toggleAttribute('data-off',!show.checked);
+ sync();markDirty();
+};
+sync();
+img.onclick=add.onclick=()=>{dlg.showModal();file.click()};
+img.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();img.click()}};
+function draw(){
+  if(!source)return;
+  const w=source.naturalWidth,h=source.naturalHeight;
+  const scale=Math.max(500/w,600/h)*Number(z.value);
+  ctx.fillStyle='white';ctx.fillRect(0,0,500,600);
+  ctx.drawImage(source,(500-w*scale)*x.value/100,(600-h*scale)*y.value/100,w*scale,h*scale);
+}
+for(const el of [z,x,y])el.oninput=draw;
+file.onchange=async()=>{
+  const f=file.files[0];if(!f)return;
+  const id=++seq;source=null;ok.disabled=true;msg.textContent='';
+  ctx.clearRect(0,0,500,600);
+  if(!/^image\/(jpeg|png|webp)$/.test(f.type)){msg.textContent='请选择 JPG、PNG 或 WebP';return}
+  const url=URL.createObjectURL(f),tmp=new Image();
+  try{
+    tmp.src=url;await tmp.decode();if(id!==seq)return;
+    source=tmp;z.value=1;x.value=y.value=50;draw();ok.disabled=false;
+  }catch{if(id===seq)msg.textContent='无法读取图片，请重新选择'}
+  finally{URL.revokeObjectURL(url)}
+};
+ok.onclick=()=>{if(source){img.removeAttribute('data-off');img.src=canvas.toDataURL('image/jpeg',.92);img.classList.remove('no-photo');add.hidden=true;markDirty();dlg.close()}};
+cancel.onclick=()=>dlg.close();
+dlg.onclose=()=>{seq++;source=null;file.value='';ok.disabled=true;msg.textContent='';ctx.clearRect(0,0,500,600)};
+})();
+
 noBreak(page); // 恢复的草稿里可能有打到一半的外壳
 normalizeColors(page);
 page.querySelectorAll('.nw.open').forEach(x=>x.classList.remove('open'));
