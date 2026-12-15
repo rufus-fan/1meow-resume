@@ -106,6 +106,27 @@ def check(path: Path, strict: bool = False) -> Result:
     # 去掉标签后的纯文本，用于匹配被 <span> 拆开的示例要点
     plain = html_lib.unescape(re.sub(r"<[^>]+>", "", text))
 
+    # 只检查简历中可见的报头与标题，排除脚本、日期和业绩数字。
+    for contact in re.findall(r'<div\b[^>]*class="[^"]*\bcontact\b[^"]*"[^>]*>(.*?)</div>', text, re.S):
+        fields = html_lib.unescape(re.sub(r"<[^>]+>", " ", contact)).strip()
+        labels = (
+            (r"(?<!\d)1[3-9](?:[ -]?\d){9}(?!\d)", r"电话|手机|联系方式|Tel|Phone", "电话"),
+            (r"[\w.+-]+@[\w.-]+", r"邮箱|邮件|E-?mail", "邮箱"),
+            (r"(?<![@\w.-])(?:https?://)?(?:[\w-]+\.)+[a-z]{2,}", r"网站|主页|网址|作品集|博客|GitHub|LinkedIn|Portfolio|Website", "网站或作品集"),
+        )
+        for value, label, name in labels:
+            # 邮箱的用户名也可能形如 first.last，不能把它当成域名。
+            subject = fields if name == "邮箱" else re.sub(r"[\w.+-]+@[\w.-]+", " ", fields)
+            for match in re.finditer(value, subject, re.I):
+                if not re.search(r"(?:" + label + r")\s*[:：]?\s*(?:\+86\s*)?$", subject[:match.start()], re.I):
+                    r.gate("联系方式缺少标签：" + name)
+                    break
+        if re.match(r"^[\u4e00-\u9fff]{2,8}\s+(?:[·|｜]\s*)?(?:1\d{10}|电话|手机|邮箱)", fields):
+            r.gate("请为报头中的城市标注现居或所在地")
+    for heading in re.findall(r'<(?:h2|span|div)\b[^>]*class="(?:sec-h|org|target)\b[^"]*"[^>]*>(.*?)</(?:h2|span|div)>', text, re.S):
+        if re.match(r"^0[1-9](?:\s+|[.、|｜·])", re.sub(r"<[^>]+>", "", heading).strip()):
+            r.gate("请移除标题开头的装饰性编号")
+
     # 1. 只有一个 .page
     pages = re.findall(r"<main\b[^>]*class=\"[^\"]*\bpage\b", text)
     if len(pages) == 1:
@@ -199,7 +220,7 @@ def check(path: Path, strict: bool = False) -> Result:
 
     # 8a. 实习、个人项目必须单列：工作经历里出现对应标记，说明被并进了正式工作
     section_blocks = []
-    for m in re.finditer(r'<section class="sec">(.*?)</section>', text, re.S):
+    for m in re.finditer(r'<section class="sec"[^>]*>(.*?)</section>', text, re.S):
         h2m = re.search(
             r'<h2\b[^>]*class="[^"]*sec-h[^"]*"[^>]*>(.*?)</h2>', m.group(1), re.S
         )
@@ -242,7 +263,7 @@ def check(path: Path, strict: bool = False) -> Result:
     # 8b. 加粗预算：只统计正文/总结里“含加粗的要点”，结构标签和小节标题不算
     bold_sections = {"个人总结", "工作经历", "项目经历", "实习经历", "个人项目"}
     bold_points = []
-    for sec_block in re.findall(r'<section class="sec">(.*?)</section>', text, re.S):
+    for sec_block in re.findall(r'<section class="sec"[^>]*>(.*?)</section>', text, re.S):
         h2m = re.search(r'<h2\b[^>]*class="[^"]*sec-h[^"]*"[^>]*>(.*?)</h2>', sec_block, re.S)
         if not h2m:
             continue
@@ -286,7 +307,7 @@ def check(path: Path, strict: bool = False) -> Result:
 
     # 9b. 早期公司一家不超过 3 条：按结束时间取最近两段，其余视为早期
     work_entries = []
-    for sec_block in re.findall(r'<section class="sec">(.*?)</section>', text, re.S):
+    for sec_block in re.findall(r'<section class="sec"[^>]*>(.*?)</section>', text, re.S):
         h2m = re.search(r'<h2\b[^>]*class="[^"]*sec-h[^"]*"[^>]*>(.*?)</h2>', sec_block, re.S)
         if not h2m or re.sub(r"<[^>]+>", "", h2m.group(1)).strip() != "工作经历":
             continue

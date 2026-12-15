@@ -7,8 +7,8 @@ ASSETS = Path(__file__).resolve().parents[1] / "assets"
 BASE = ASSETS / "resume-template.html"
 
 
-LAYOUTS = ("classic", "business", "timeline", "executive", "swiss", "doodle")
-SECTION = r'<section class="sec">.*?</section>'
+LAYOUTS = ("classic", "business", "timeline", "executive", "swiss", "doodle", "navy", "apple", "clean")
+SECTION = r'<section class="sec"[^>]*>.*?</section>'
 
 
 def structure(main, layout):
@@ -29,7 +29,7 @@ def structure(main, layout):
     if layout == "executive":
         return re.sub(SECTION, lambda m: '<div class="brief">' + m[0] +
                       '<!--end-brief--></div>' if '>个人总结</h2>' in m[0] else m[0], main, flags=re.S)
-    if layout != "swiss":
+    if layout not in ("swiss", "navy"):
         return main
     header = re.search(r'<header class="masthead">.*?</header>', main, re.S)
     if not header:
@@ -37,7 +37,14 @@ def structure(main, layout):
     side = []
 
     def move(match):
-        if not re.search(r'>(个人总结|教育经历|专业技能|技能特长|语言能力)</h2>', match[0]):
+        opening = match[0].split(">", 1)[0]
+        titles = {"教育经历", "教育背景", "专业技能", "技能特长", "语言能力"}
+        if layout == "swiss":
+            titles.add("个人总结")
+        title = re.search(r'<h2[^>]*>(.*?)</h2>', match[0], re.S)
+        default_side = title and title[1].strip() in titles
+        if 'data-column="main"' in opening or (
+                'data-column="side"' not in opening and not default_side):
             return match[0]
         side.append(match[0])
         return f"<!--rail-{len(side)-1}-->"
@@ -61,7 +68,7 @@ def render(layout, source=BASE):
         raise ValueError(layout)
     css = (ASSETS / "layouts" / (layout + ".css")).read_text(encoding="utf-8")
     return shell.replace("</style>", css + "</style>", 1).replace(
-        "想要米色纸面：勾选「背景图形」；不勾选就是纯白纸面", "白底版式，无需开启「背景图形」")
+        "想要米色纸面：勾选「背景图形」；不勾选就是纯白纸面", "请勾选「背景图形」保留侧栏或报头底色" if layout in ("navy", "apple") else "白底版式，无需开启「背景图形」")
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
 :root{--paper:#fff;--ink:#181c20;--blue:#134f66;--faint:#485058;--line:#aeb6bb;--dash:#b7341f;--mx:12mm;--my:13mm;--lh:1.55;--entry-gap:4mm;--sec-gap:6mm}
-.page{display:flow-root;counter-reset:chapter}
+.page{display:flow-root}
 .rail{float:left;width:53mm;padding-right:5mm;border-right:.6pt solid var(--line);overflow-wrap:anywhere;font-size:9.5pt;line-height:1.62}
 .masthead{display:flex;flex-direction:column-reverse;gap:5mm;border-top:5pt solid var(--dash);padding-top:5mm}
 .name,.sec-h{font-family:inherit;letter-spacing:.015em;font-weight:700}
@@ -13,10 +13,9 @@
 .rail .org{font-size:10pt}
 .rail .story p{padding:0;text-indent:0;margin:0 0 2.5mm}
 .rail .story p::before{display:none}
-.page>.sec{margin-left:60mm;counter-increment:chapter}
+.page>.sec{margin-left:60mm}
 .page>.sec:first-of-type{margin-top:0}
 .page>.sec>.sec-h{border-top:1.4pt solid;padding-top:2.5mm;font-size:16pt;gap:3mm;align-items:baseline}
-.page>.sec>.sec-h::before{content:counter(chapter,decimal-leading-zero);font:700 11pt Arial;color:var(--dash)}
 .role{margin:0;font-size:9.8pt;color:#a2301c;font-weight:600}
 .head{gap:2mm;flex-wrap:wrap}
 .when{font:9pt/1.5 Arial,sans-serif}
