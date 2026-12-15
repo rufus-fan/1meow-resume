@@ -1,0 +1,22 @@
+:root{--paper:white;--ink:#151515;--blue:#181818;--line:#222;--faint:#494949;--dash:#141414;--mx:15mm;--my:14mm;--lh:1.62;--entry-gap:4mm;--sec-gap:6mm;--pen:"HanziPen SC","Hannotate SC","Kaiti SC","STKaiti","KaiTi",serif}
+body{background:#efefed}
+.masthead{position:relative;align-items:center;gap:2mm;break-inside:avoid}
+.who{flex:1;gap:1.6mm;min-width:0}
+.name{font:700 31pt/1.25 var(--pen);letter-spacing:.08em;width:fit-content;transform:rotate(-3deg);margin-bottom:1mm}
+.target{font-size:12pt;font-weight:600;letter-spacing:.05em}
+.contact{font-size:9.3pt;overflow-wrap:anywhere}
+.photo{width:29mm;height:29mm;object-fit:contain;border:0;transform:rotate(5deg);outline:1.3pt solid #161616;outline-offset:1mm;margin:2mm 3mm 2mm 22mm}
+.masthead:has(.photo:not(.no-photo))::after{content:"";position:absolute;right:32mm;bottom:1mm;width:22mm;height:27mm;pointer-events:none;background:center bottom/contain no-repeat url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20120%22%3E%3Cg%20stroke%3D%22%23111%22%20stroke-width%3D%223.6%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M49%2044C36%2040%2039%2019%2054%2019Q68%2018%2069%2030L74%2033L68%2035Q65%2046%2049%2044Z%22%20fill%3D%22white%22%2F%3E%3Cpath%20fill%3D%22%23111%22%20d%3D%22M41%2034Q31%2026%2043%2019L39%2013L50%2017L56%2011L57%2017Q69%2014%2067%2023L57%2022L53%2030L48%2026Z%22%2F%3E%3Cpath%20d%3D%22M63%2028l.2%201M61%2038l4%20-1M56%2045L54%2051M56%2052Q68%2058%2076%2050L92%2034L92%2028M53%2057L75%2068L88%2061L89%2055M92%2034L96%2031M88%2061L94%2059%22%2F%3E%3Cpath%20fill%3D%22%23111%22%20d%3D%22M55%2049Q45%2046%2034%2061L22%2076L45%2084Q49%2067%2059%2054Z%22%2F%3E%3Cpath%20d%3D%22M28%2079L19%2096L6%20111L15%20112M43%2083L61%2086L55%20110L65%20109M17%2057L8%2055M22%2050L14%2043M74%2014L81%205M79%2021L89%2017%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.rule-double,.sec-h::after{display:none}
+.sec-h{font:700 15pt/1.35 var(--pen);letter-spacing:.06em;position:relative;width:fit-content;padding-bottom:1mm;margin-bottom:3mm}
+.sec-h::before{content:"";position:absolute;bottom:0;left:-1mm;right:-2mm;height:1mm;border-top:1.6pt solid;border-radius:50%;transform:rotate(-2deg)}
+.sec:nth-of-type(even) .sec-h::before{transform:rotate(1deg);left:0;right:-1mm}
+.head{gap:2mm;flex-wrap:wrap}
+.org{font-size:11pt}
+.role{font-size:10pt;margin-left:3mm;font-weight:500}
+.when{font:9.6pt/1.5 "Avenir Next",Arial,sans-serif}
+.ctx{margin:1mm 0}
+.story p::before{content:"•";transform:rotate(-6deg)}
+.story p.plain{break-after:avoid}
+.sec:first-of-type .story p{padding:0;text-indent:0}
+.sec:first-of-type .story p::before{display:none}

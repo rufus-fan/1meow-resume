@@ -7,7 +7,7 @@ ASSETS = Path(__file__).resolve().parents[1] / "assets"
 BASE = ASSETS / "resume-template.html"
 
 
-LAYOUTS = ("classic", "business", "timeline", "executive", "swiss")
+LAYOUTS = ("classic", "business", "timeline", "executive", "swiss", "doodle")
 SECTION = r'<section class="sec">.*?</section>'
 
 

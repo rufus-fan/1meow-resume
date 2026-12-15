@@ -12,7 +12,7 @@ class LayoutTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             source = ROOT / 'assets/resume-template.html'
             original = source.read_text(encoding='utf-8')
-            for layout in ('business', 'swiss', 'executive', 'swiss', 'timeline', 'classic'):
+            for layout in ('business', 'swiss', 'executive', 'swiss', 'timeline', 'doodle', 'classic'):
                 dest = Path(folder) / (source.stem + layout + '.html')
                 cmd = [sys.executable, ROOT / 'scripts/render_layout.py',
                        '--source', source, '--layout', layout, dest]
