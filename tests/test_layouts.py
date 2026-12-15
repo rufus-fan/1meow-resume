@@ -12,24 +12,21 @@ class LayoutTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             source = ROOT / 'assets/resume-template.html'
             original = source.read_text(encoding='utf-8')
-            for layout in ('business', 'swiss', 'executive', 'swiss', 'timeline', 'doodle', 'classic'):
+            for layout in ('navy', 'apple', 'navy', 'v0'):
                 dest = Path(folder) / (source.stem + layout + '.html')
                 cmd = [sys.executable, ROOT / 'scripts/render_layout.py',
                        '--source', source, '--layout', layout, dest]
                 subprocess.run(cmd, check=True)
                 html = dest.read_text(encoding='utf-8')
-                if layout == 'swiss':
+                if layout == 'navy':
                     rail, rest = html.split('</aside>')
                     self.assertIn('<aside class="rail">', rail)
                     self.assertIn('教育经历</h2>', rail)
                     self.assertIn('工作经历</h2>', rest)
-                elif layout == 'executive':
-                    self.assertIn('<div class="brief">', html)
-                    self.assertNotIn('<aside', html)
                 else:
                     self.assertEqual(original.split('<main')[1].split('</main>')[0],
                                  html.split('<main')[1].split('</main>')[0])
-                if layout == 'classic':
+                if layout == 'v0':
                     self.assertEqual(original, html)
                 else:
                     css = ROOT / 'assets/layouts' / (layout + '.css')

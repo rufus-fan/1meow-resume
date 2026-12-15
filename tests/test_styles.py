@@ -8,6 +8,10 @@ from scripts.check_resume import check
 
 
 class Styles(unittest.TestCase):
+    def test_original_layout(self):
+        self.assertEqual(LAYOUTS, ("v0", "apple", "navy"))
+        self.assertEqual(render("v0"), BASE.read_text())
+
     def test_shared_editor_and_contact(self):
         script = BASE.read_text().split('<script>')[-1].split('</script>')[0]
         self.assertIn('btnSave', script)

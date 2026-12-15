@@ -14,7 +14,7 @@ class LayoutRoundTrip(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             source = Path(folder) / "edited.html"
             source.write_text(original, encoding="utf-8")
-            for name in ("business", "timeline", "business", "classic"):
+            for name in ("apple", "v0", "apple", "classic"):
                 output = render(name, source)
                 self.assertEqual(re.findall(r"<main.*?</main>|<title>.*?</title>", output, re.S),
                                  re.findall(r"<main.*?</main>|<title>.*?</title>", original, re.S))
