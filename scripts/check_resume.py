@@ -109,6 +109,16 @@ def check(path: Path, strict: bool = False) -> Result:
     # 只检查简历中可见的报头与标题，排除脚本、日期和业绩数字。
     for contact in re.findall(r'<div\b[^>]*class="[^"]*\bcontact\b[^"]*"[^>]*>(.*?)</div>', text, re.S):
         fields = html_lib.unescape(re.sub(r"<[^>]+>", " ", contact)).strip()
+        # 仅比较已填写的字段，不要求提供现居地。
+        order = []
+        for rank, names in enumerate(("电话|手机|联系方式|Tel|Phone", "邮箱|邮件|E-?mail",
+                                      "个人网站|网站|主页|网址|作品集|博客|GitHub|LinkedIn|Portfolio|Website",
+                                      "年龄|籍贯", "现居地?|所在地|居住地")):
+            order.extend((m.start(), rank) for m in re.finditer(
+                r"(?:" + names + r")\s*[:：]", fields, re.I))
+        ranks = [rank for _, rank in sorted(order)]
+        if ranks != sorted(ranks):
+            r.gate("报头顺序应为电话、邮箱、网站或作品集、其他信息，现居地可省略或放最后")
         labels = (
             (r"(?<!\d)1[3-9](?:[ -]?\d){9}(?!\d)", r"电话|手机|联系方式|Tel|Phone", "电话"),
             (r"[\w.+-]+@[\w.-]+", r"邮箱|邮件|E-?mail", "邮箱"),

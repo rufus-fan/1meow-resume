@@ -22,6 +22,19 @@ class Styles(unittest.TestCase):
                 self.assertFalse(result.fails, result.fails)
                 self.assertFalse(any('缺少标签' in w for w in result.warns))
 
+    def test_optional_location(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'contact.html'
+            for layout in LAYOUTS:
+                doc = render(layout)
+                start = doc.index('电话：')
+                end = doc.index('</div>', start)
+                self.assertNotIn('现居：', doc[start:end])
+                for idx in (None, end, start):
+                    path.write_text(doc if idx is None else doc[:idx] + '现居：杭州 ' + doc[idx:])
+                    errors = check(path, strict=True).fails
+                    self.assertEqual(any('报头顺序' in e for e in errors), idx == start)
+
     def test_custom_columns(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / 'custom.html'

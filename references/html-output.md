@@ -10,7 +10,7 @@
 
 由模型按需求生成独立 HTML，共用编辑、撤销、保存、照片和打印功能。每版可以独立规划板块名称、顺序、数量和内容密度。无需一键切换。可在 .who 内姓名之后添加 `<div class="target edit" contenteditable="true">产品经理</div>`。双栏可用 `<section class="sec" data-column="side">` 或 `data-column="main"` 指定任意板块归属，未指定的自定义板块默认放正文。
 
-所有版式都要给联系方式逐项加可见标签，如“现居：杭州”“电话：13800000000”“邮箱：name@example.com”“个人网站：example.com”。作品链接标“作品集”，不要猜测网址用途。删除空字段。标题、经历、项目和时间轴前不加装饰性序号，保留真实日期、业绩、型号和名称中的数字。
+所有版式的报头优先展示“电话：13800000000”“邮箱：name@example.com”，再放个人网站或作品集，随后放其他个人信息。现居地可省略，仅在有助于判断到岗地点或用户要求时放在报头信息末尾，如“现居：杭州”。每项都要有可见标签。作品链接标“作品集”，不要猜测网址用途。删除空字段。标题、经历、项目和时间轴前不加装饰性序号，保留真实日期、业绩、型号和名称中的数字。
 
 **手绘留白 doodle** 适合创意投递。使用 `--layout doodle`，真实照片旁的小人随照片自动显隐。个人总结放在首节，建议用两三句介绍产品成果和管理经验。
 
@@ -45,7 +45,7 @@ python3 scripts/render_layout.py --layout swiss --source 原简历.html 简历/�
 ## 生成步骤
 
 1. 按上方命令生成所选版式。
-2. 替换报头：姓名、电话、邮箱、网站、年龄/籍贯/现居、照片。
+2. 替换报头：姓名、电话、邮箱、网站、年龄/籍贯、照片。需要现居地时，在籍贯后追加 `<span class="field">现居：杭州</span>`，使用本人确认的城市。
 3. 替换个人总结（必写，2–3 行，不要删）。
 4. 替换工作经历：每段一个 `article.entry`；条目按 JD 优先级排。
 5. 有个人项目时，新建“个人项目” `section`，放在工作经历之后：每个项目一个 `article.entry`，1–2 条要点。
@@ -66,7 +66,7 @@ python3 scripts/render_layout.py --layout swiss --source 原简历.html 简历/�
 <header class="masthead">
   <div class="who">
     <div class="name edit" contenteditable="true">姓名</div>
-      <div class="contact edit" contenteditable="true"><span class="tel">电话：<span class="nw">13800000000</span></span> <span class="field">邮箱：lin.zhiyuan@example.com</span> <span class="field">个人网站：example.com</span><br class="group-break"><span class="field">年龄：29 岁</span> <span class="field">籍贯：杭州</span> <span class="field">现居：上海</span></div>
+      <div class="contact edit" contenteditable="true"><span class="tel">电话：<span class="nw">13800000000</span></span> <span class="field">邮箱：lin.zhiyuan@example.com</span> <span class="field">个人网站：example.com</span><br class="group-break"><span class="field">年龄：29 岁</span> <span class="field">籍贯：杭州</span></div>
   </div>
   <img class="photo" src="assets/photo.jpg" alt="个人照片">
 </header>
