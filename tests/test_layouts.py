@@ -1,6 +1,3 @@
-import subprocess
-import sys
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -8,32 +5,22 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class LayoutTest(unittest.TestCase):
-    def test_round_trip(self):
-        with tempfile.TemporaryDirectory() as folder:
-            source = ROOT / 'assets/resume-template.html'
-            original = source.read_text(encoding='utf-8')
-            for layout in ('navy', 'apple', 'navy', 'v0'):
-                dest = Path(folder) / (source.stem + layout + '.html')
-                cmd = [sys.executable, ROOT / 'scripts/render_layout.py',
-                       '--source', source, '--layout', layout, dest]
-                subprocess.run(cmd, check=True)
-                html = dest.read_text(encoding='utf-8')
-                if layout == 'navy':
-                    rail, rest = html.split('</aside>')
-                    self.assertIn('<aside class="rail">', rail)
-                    self.assertIn('教育经历</h2>', rail)
-                    self.assertIn('工作经历</h2>', rest)
-                else:
-                    self.assertEqual(original.split('<main')[1].split('</main>')[0],
-                                 html.split('<main')[1].split('</main>')[0])
-                if layout == 'v0':
-                    self.assertEqual(original, html)
-                else:
-                    css = ROOT / 'assets/layouts' / (layout + '.css')
-                    self.assertIn(css.read_text(encoding='utf-8'), html)
-                self.assertNotEqual(subprocess.run(cmd, capture_output=True).returncode, 0)
-                source = dest
+    def test_model_instructions(self):
+        for path in ('SKILL.md', 'references/html-output.md'):
+            text = (ROOT / path).read_text()
+            for term in ('简约', '苹果风', '深蓝双栏', '已保存简历全文', '最新经历库', '目标岗位', '另存'):
+                self.assertIn(term, text)
+            for term in ('v0', 'render_layout.py', '--source'):
+                self.assertNotIn(term, text)
 
-
-if __name__ == '__main__':
-    unittest.main()
+    def test_template_assets(self):
+        guide = (ROOT / 'references/html-output.md').read_text()
+        for name, selector in [('apple', '.masthead'), ('navy', '.rail')]:
+            path = f'assets/layouts/{name}.css'
+            self.assertIn(path, guide)
+            self.assertIn(selector, (ROOT / path).read_text())
+        self.assertIn('<aside class="rail">', guide)
+        section = (ROOT / 'README.md').read_text().split('## 简历版式', 1)[1].split('\n## ', 1)[0]
+        self.assertEqual(section.count('- **'), 3)
+        for name in ('简约', '深蓝双栏', '苹果风'):
+            self.assertIn(f'- **{name}**', section)
