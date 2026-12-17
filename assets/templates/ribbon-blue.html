@@ -273,7 +273,7 @@ const HANDLE_KEY='resume-handle:'+pathScope+':'+fileName;
 const LAST_KEY='resume-last:'+pathScope+':'+fileName;
 
 let statusTimer=null;
-function setStatus(text,keep){clearTimeout(statusTimer);statusEl.textContent=text;if(!keep)statusTimer=setTimeout(()=>{statusEl.textContent=''},6000)}
+function setStatus(text,keep,ms){clearTimeout(statusTimer);statusEl.textContent=text;if(!keep)statusTimer=setTimeout(()=>{statusEl.textContent=''},ms||6000)}
 
 /* ── 屏幕预估页数：不改 DOM，按 210:297 比例估算 A4 页数 ── */
 function updatePageCount(){
@@ -338,7 +338,7 @@ const ctxAllowed=page.dataset.ctxAllowed!=='false';
 function removeEmptyCtx(el){ // 空的业务背景行整行移除，并让公司行里的加回按钮出现
   if(!el||!el.parentNode||el.textContent.trim())return false;
   el.remove();syncCtxAdders();markDirty();
-  setStatus('空的'+ctxLabel+'行已删除，可点公司行里的「＋ '+ctxLabel+'」加回');updateToolbarState();
+  setStatus('空的'+ctxLabel+'行已删除，可点公司行里的「＋ '+ctxLabel+'」加回',false,8000);updateToolbarState();
   return true;
 }
 function addCtx(entry){ // 加回一条业务背景行，光标放在冒号后面
@@ -369,7 +369,7 @@ function syncCtxAdders(){ // 缺业务背景行的工作经历，在公司行里
 /* ── 草稿：修改先暂存在本浏览器，刷新不丢；写回文件后清除 ── */
 function saveDraft(){
   if(!dirty)return; // 已经写回文件就不用再暂存
-  try{localStorage.setItem(DRAFT_KEY,JSON.stringify({base:baseHash,html:page.innerHTML}));draftOk=true;setStatus('修改已暂存，点「保存」写回文件')}
+  try{localStorage.setItem(DRAFT_KEY,JSON.stringify({base:baseHash,html:page.innerHTML}));draftOk=true;if(!statusEl.textContent)setStatus('修改已暂存，点「保存」写回文件')}
   catch(e){draftOk=false}
 }
 function clearDraft(){try{localStorage.removeItem(DRAFT_KEY)}catch(e){}}
