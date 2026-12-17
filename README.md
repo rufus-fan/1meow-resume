@@ -77,12 +77,12 @@
       <a href="./examples/swiss-grid-demo.html">示范 HTML</a> · <a href="./references/templates/swiss-grid.md">模板规范</a>
     </td>
     <td align="center" width="33.3%">
-      <a href="./examples/editorial-serif-demo.html">
-        <img src="./assets/readme/demos/editorial-serif.png" width="100%" alt="editorial-serif 现代编辑期刊风预览">
+      <a href="./examples/ribbon-blue-demo.html">
+        <img src="./assets/readme/demos/ribbon-blue.png" width="100%" alt="ribbon-blue 深蓝丝带风预览">
       </a><br>
-      <b>05 · 现代编辑期刊风</b> (<code>editorial-serif</code>)<br>
-      <sub>象牙纸白 + 墨绿眉线 + 引文导语｜品牌、市场、战略、法务</sub><br>
-      <a href="./examples/editorial-serif-demo.html">示范 HTML</a> · <a href="./references/templates/editorial-serif.md">模板规范</a>
+      <b>05 · 深蓝丝带风</b> (<code>ribbon-blue</code>)<br>
+      <sub>斜切深蓝丝带标签 + 虚线｜校招、社招、互联网/供应链/运营</sub><br>
+      <a href="./examples/ribbon-blue-demo.html">示范 HTML</a> · <a href="./references/templates/ribbon-blue.md">模板规范</a>
     </td>
     <td align="center" width="33.3%">
       <a href="./examples/mono-terminal-demo.html">

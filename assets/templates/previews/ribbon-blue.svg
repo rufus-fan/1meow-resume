@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 254" width="180" height="254" role="img" aria-label="ribbon-blue 深蓝丝带风模板线框预览">
+  <!-- 纯白纸面 -->
+  <rect x="2" y="2" width="176" height="250" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+
+  <!-- 报头：深蓝大姓名 + 联系方式 + 右侧可选头像 + 深蓝实线 -->
+  <rect x="12" y="13" width="50" height="9" rx="1.6" fill="#1E4E79"/>
+  <rect x="12" y="26.5" width="96" height="3" rx="1.2" fill="#64748B"/>
+  <rect x="12" y="32.5" width="70" height="2.8" rx="1.2" fill="#94A3B8"/>
+  <line x1="12" y1="41" x2="168" y2="41" stroke="#1E4E79" stroke-width="1.6"/>
+
+  <!-- 板块 1：斜切深蓝丝带 + 浅蓝副条 + 右侧虚线 -->
+  <polygon points="14,49 48,49 45,58 11,58" fill="#1E4E79"/>
+  <polygon points="50,49 53,49 50,58 47,58" fill="#B8CCE0"/>
+  <rect x="17" y="52.2" width="22" height="2.6" rx="1" fill="#FFFFFF" opacity="0.92"/>
+  <line x1="57" y1="53.5" x2="168" y2="53.5" stroke="#C5D4E2" stroke-width="0.9" stroke-dasharray="2.2 1.8"/>
+
+  <circle cx="14.5" cy="65" r="1.4" fill="#1E4E79"/>
+  <rect x="19" y="63.5" width="30" height="3" rx="1" fill="#1E4E79"/>
+  <rect x="52" y="63.5" width="110" height="3" rx="1" fill="#94A3B8"/>
+  <circle cx="14.5" cy="72" r="1.4" fill="#1E4E79"/>
+  <rect x="19" y="70.5" width="140" height="3" rx="1" fill="#94A3B8"/>
+
+  <!-- 板块 2：工作经历 -->
+  <polygon points="14,82 48,82 45,91 11,91" fill="#1E4E79"/>
+  <polygon points="50,82 53,82 50,91 47,91" fill="#B8CCE0"/>
+  <rect x="17" y="85.2" width="22" height="2.6" rx="1" fill="#FFFFFF" opacity="0.92"/>
+  <line x1="57" y1="86.5" x2="168" y2="86.5" stroke="#C5D4E2" stroke-width="0.9" stroke-dasharray="2.2 1.8"/>
+
+  <!-- 经历 1 -->
+  <rect x="12" y="96.5" width="76" height="4" rx="1.2" fill="#1F2937"/>
+  <rect x="136" y="97" width="32" height="3" rx="1" fill="#64748B"/>
+  <circle cx="14.5" cy="107" r="1.4" fill="#1E4E79"/>
+  <rect x="19" y="105.5" width="28" height="3" rx="1" fill="#1E4E79"/>
+  <rect x="50" y="105.5" width="114" height="3" rx="1" fill="#94A3B8"/>
+  <circle cx="14.5" cy="114" r="1.4" fill="#1E4E79"/>
+  <rect x="19" y="112.5" width="28" height="3" rx="1" fill="#1E4E79"/>
+  <rect x="50" y="112.5" width="106" height="3" rx="1" fill="#94A3B8"/>
+  <circle cx="14.5" cy="121" r="1.4" fill="#1E4E79"/>
+  <rect x="19" y="119.5" width="136" height="3" rx="1" fill="#CBD5E1"/>
+
+  <!-- 经历 2 -->
+  <rect x="12" y="131" width="70" height="4" rx="1.2" fill="#1F2937"/>
+  <rect x="136" y="131.5" width="32" height="3" rx="1" fill="#64748B"/>
+  <circle cx="14.5" cy="141.5" r="1.4" fill="#1E4E79"/>
+  <rect x="19" y="140" width="26" height="3" rx="1" fill="#1E4E79"/>
+  <rect x="48" y="140" width="114" height="3" rx="1" fill="#94A3B8"/>
+  <circle cx="14.5" cy="148.5" r="1.4" fill="#1E4E79"/>
+  <rect x="19" y="147" width="134" height="3" rx="1" fill="#94A3B8"/>
+
+  <!-- 板块 3：关键项目 / 项目经历 -->
+  <polygon points="14,160 48,160 45,169 11,169" fill="#1E4E79"/>
+  <polygon points="50,160 53,160 50,169 47,169" fill="#B8CCE0"/>
+  <rect x="17" y="163.2" width="22" height="2.6" rx="1" fill="#FFFFFF" opacity="0.92"/>
+  <line x1="57" y1="164.5" x2="168" y2="164.5" stroke="#C5D4E2" stroke-width="0.9" stroke-dasharray="2.2 1.8"/>
+
+  <rect x="12" y="175" width="66" height="3.8" rx="1.2" fill="#1F2937"/>
+  <rect x="136" y="175.5" width="32" height="3" rx="1" fill="#64748B"/>
+  <circle cx="14.5" cy="185" r="1.4" fill="#1E4E79"/>
+  <rect x="19" y="183.5" width="142" height="3" rx="1" fill="#94A3B8"/>
+  <rect x="12" y="193" width="60" height="3.8" rx="1.2" fill="#1F2937"/>
+  <circle cx="14.5" cy="203" r="1.4" fill="#1E4E79"/>
+  <rect x="19" y="201.5" width="132" height="3" rx="1" fill="#CBD5E1"/>
+
+  <!-- 板块 4：专业技能 -->
+  <polygon points="14,214 48,214 45,223 11,223" fill="#1E4E79"/>
+  <polygon points="50,214 53,214 50,223 47,223" fill="#B8CCE0"/>
+  <rect x="17" y="217.2" width="22" height="2.6" rx="1" fill="#FFFFFF" opacity="0.92"/>
+  <line x1="57" y1="218.5" x2="168" y2="218.5" stroke="#C5D4E2" stroke-width="0.9" stroke-dasharray="2.2 1.8"/>
+  <rect x="12" y="229" width="28" height="3" rx="1" fill="#1E4E79"/>
+  <rect x="44" y="229" width="118" height="3" rx="1" fill="#94A3B8"/>
+  <rect x="12" y="236" width="28" height="3" rx="1" fill="#1E4E79"/>
+  <rect x="44" y="236" width="104" height="3" rx="1" fill="#CBD5E1"/>
+</svg>

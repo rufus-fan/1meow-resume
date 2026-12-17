@@ -33,7 +33,7 @@ KNOWN_TEMPLATES = {
     "apple-clean",
     "business-blue",
     "swiss-grid",
-    "editorial-serif",
+    "ribbon-blue",
     "mono-terminal",
 }
 

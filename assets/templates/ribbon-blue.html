@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8">
-<!-- template: editorial-serif -->
-<!-- 1meow-resume 现代编辑期刊风模板（oil-ui）：暖象牙纸白 + 深松石绿眉线 + 居中宋体大报头 + 引文式导语总结。只替换文字内容，不要改 CSS、工具栏和脚本。 -->
+<!-- template: ribbon-blue -->
+<!-- 1meow-resume 深蓝丝带风模板（oil-ui）：纯白纸面 + 深商务蓝斜切丝带标题与浅蓝副条 + 右侧虚线 + 深蓝圆点与关键词高亮，校招/社招高密度 1 页首选。只替换文字内容，不要改 CSS、工具栏和脚本。 -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>一喵 · 现代编辑期刊风示范简历</title>
+<title>简历模板 · 1meow-resume</title>
 <style>
 :root{--paper:#FAF7F2;--ink:#1A1815;--blue:#2C4A6E;--faint:#5F594F;--line:#8F877A;--dash:#7A7368;
   --fs:10pt;--lh:1.55;--my:12mm;--mx:12mm;--sec-gap:5mm;--sec-head-gap:2.5mm;--entry-gap:3.25mm;--bullet-gap:.5mm;
@@ -115,31 +115,35 @@ b,strong{font-weight:600}
 #cropper button.pri:hover:not(:disabled){background:#233C5A}
 #cropper button:disabled{opacity:.4;cursor:default}
 
-/* ── 现代编辑期刊风（editorial-serif）oil-ui 视觉覆写 ── */
-:root{--paper:#FDFBF7;--ink:#1C1B18;--blue:#1E4D40;--faint:#5E5B52;--line:#D6D0C4;--dash:#1E4D40;--mx:15mm;--my:12mm;--lh:1.64;--sec-gap:5.8mm;--entry-gap:3.8mm;--bullet-gap:.65mm}
-body{background:#EAE6DC}
-.page{border-top:3.2pt solid #1E4D40;min-height:297mm}
-.masthead{justify-content:center;align-items:center;text-align:center;gap:6mm;padding-top:1mm}
-.who{align-items:center;gap:2.2mm}
-.name{font-family:"Songti SC","STSong","SimSun",serif;font-weight:900;font-size:24pt;letter-spacing:.16em;color:#1C1B18}
-.contact{font-size:9pt;color:#5E5B52}
-.rule-double{margin-top:4mm;border-top:.75pt solid #1E4D40}
-.rule-double::after{border-top:.4pt solid #D6D0C4;margin-top:1.5pt}
-.sec-h{font-family:"Songti SC","STSong","SimSun",serif;font-weight:900;font-size:12.2pt;letter-spacing:.16em;color:#1E4D40;border-bottom:.6pt solid #D6D0C4;padding-bottom:1.2mm}
-.sec-h::after{display:none}
-.page>.sec:first-of-type .story{border-left:2pt solid #1E4D40;padding-left:4mm;margin-top:1mm}
-.page>.sec:first-of-type .story p{padding-left:0;text-indent:0;color:#2E2B26}
-.page>.sec:first-of-type .story p::before{content:none}
-.role{color:#1E4D40;font-weight:500}
-.story p::before{content:'·';font-weight:700;color:#1E4D40}
-.bar [data-color="blue"] .sw{background:radial-gradient(circle at center,#1E4D40 0 5px,#FDFBF7 5.5px 100%)}
-#addPhoto{border-color:#1E4D40;color:#1E4D40;background:rgba(30,77,64,.04)}
-#cropper button.pri{background:#1E4D40;border-color:#1E4D40}
-#cropper .crop-ctrl input{accent-color:#1E4D40}
-@media print{.page{min-height:0}}
+/* ── 深蓝丝带风（ribbon-blue）oil-ui 视觉覆写 ── */
+:root{--paper:#FFFFFF;--ink:#1F2937;--blue:#1E4E79;--faint:#4B5563;--line:#CBD5E1;--dash:#1E4E79;--mx:11.5mm;--my:11mm;--fs:9.6pt;--lh:1.52;--sec-gap:4.4mm;--sec-head-gap:2.4mm;--entry-gap:2.8mm;--bullet-gap:.45mm}
+body{background:#E5E9F0}
+.page{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;min-height:297mm}
+.masthead{align-items:center;padding-bottom:2.8mm}
+.who{gap:1.6mm}
+.name{font-family:inherit;font-weight:800;font-size:21.5pt;letter-spacing:.04em;color:#1E4E79}
+.contact{font-size:8.8pt;color:#4B5563}
+.rule-double{margin-top:0;border-top:1.6pt solid #1E4E79}
+.rule-double::after{display:none}
+.sec-h{position:relative;display:flex;align-items:center;font-family:inherit;font-weight:700;font-size:10pt;letter-spacing:.08em;line-height:1.2;color:#FFFFFF;padding:1.15mm 0 1.15mm 3.4mm;margin-bottom:var(--sec-head-gap);
+  background:linear-gradient(108deg,transparent 0 1.2mm,#1E4E79 1.2mm 26.5mm,transparent 26.5mm 27.6mm,#B8CCE0 27.6mm 29.8mm,transparent 29.8mm);
+  print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.sec-h::after{content:'';flex:1;margin-left:10mm;border-top:.85pt dashed #C5D4E2}
+.org{font-weight:700;font-size:calc(var(--fs) + .5pt);color:#111827}
+.role{font-weight:600;color:#1F2937;margin-left:.55em}
+.role::before{content:'|';margin-right:.55em;color:#94A3B8;font-weight:400}
+.when{font-weight:600;font-size:8.8pt;color:#374151}
+.ctx{font-size:8.6pt;color:#4B5563;margin-top:.4mm}
+.story p::before{content:'•';color:#1E4E79;font-weight:700}
+.story b,.story strong{color:#1E4E79;font-weight:600}
+.bar [data-color="blue"] .sw{background:radial-gradient(circle at center,#1E4E79 0 5px,#fff 5.5px 100%)}
+#addPhoto{border-color:#1E4E79;color:#1E4E79;background:#F8FAFC}
+#cropper button.pri{background:#1E4E79;border-color:#1E4E79}
+#cropper .crop-ctrl input{accent-color:#1E4E79}
+@media print{.page{min-height:0}body{background:#fff}}
 </style>
 </head>
-<body data-print-hint="想要象牙纸白底色与顶部墨绿眉线：勾选「背景图形」；不勾选则为纯白纸面">
+<body data-print-hint="请勾选「背景图形」以保留深蓝斜切丝带板块标题">
 <div class="bar" id="bar">
   <button class="go" id="btnSave">保存</button>
   <label class="chk" title="开启后可在报头原位上传或点击头像裁剪"><input id="showPhoto" type="checkbox">显示头像</label>
@@ -164,107 +168,66 @@ body{background:#EAE6DC}
   <button id="btnDiscard" hidden="">放弃这些修改</button>
   <small>点击文字即可修改，粘贴只保留文字。选中正文可改黑/蓝、加粗、斜体，Tab / Shift+Tab 切换条目层级；勾选「显示头像」后点击头像框可上传并裁剪。</small>
 </div>
-<main class="page" data-template="editorial-serif" data-ctx-label="业务背景">
+<main class="page" data-template="ribbon-blue" data-ctx-label="业务背景">
 
   <header class="masthead">
     <div class="who">
-      <div class="name edit" contenteditable="true">一喵</div>
-      <div class="contact edit" contenteditable="true"><span class="tel">电话 <span class="nw">176 8188 8888</span></span> · 邮箱 rufus.fan@outlook.com<br><span class="nw">36 岁</span> · 籍贯苏州 · 现居新加坡 / 上海</div>
+      <div class="name edit" contenteditable="true">林知远</div>
+      <div class="contact edit" contenteditable="true"><span class="tel">电话 <span class="nw">13800000000</span></span> · 邮箱 lin.zhiyuan@example.com · 个人网站 example.com<br><span class="nw">29 岁</span> · 籍贯杭州 · 现居上海</div>
     </div>
     <img class="photo" src="assets/photo.jpg" alt="个人照片">
   </header>
   <div class="rule-double"></div>
+
   <section class="sec">
     <h2 class="sec-h">个人总结</h2>
     <div class="story edit" contenteditable="true">
-      <p>近 <span class="nw">16 年</span>跨国科技管理、资本运作与成长期投资复合经验，历任维多利亚证券、北极星创投合伙人、橘子智能合伙人及呼噜互动 CEO；</p>
-      <p>具备数亿级用户产品与百亿级海外 P&amp;L 操盘战绩，统筹 <span class="nw">6,500+</span> 人组织，推动橘子智能 <span class="nw">2021</span> 境外收入达 <span class="nw">386 亿</span>元（+<span class="nw">42.8%</span>）；</p>
-      <p>兼具跨国合规突围与大型境外上市统筹能力，主导「琥珀堡垒」本地化数据隔离治理，并主导橘子智能 <span class="nw">185 亿</span>美元境外 IPO。</p>
+      <p><span class="nw">5 年</span>企业服务与零售 SaaS 产品经验，做成过从 <span class="nw">0 </span>到 <span class="nw">1 </span>项目，带过团队。</p>
+      <p>擅长数据驱动增长与 AI 工具落地，主导过 <span class="nw">2 </span>个从需求到上线的产品。</p>
     </div>
   </section>
-  <section class="sec">
-    <h2 class="sec-h">教育经历</h2>
-    <article class="entry keep">
-      <div class="head"><span class="org edit" contenteditable="true">东岸联合商学院（Eastcoast Business School）<span class="role">工商管理硕士 · MBA</span></span><span class="when edit" contenteditable="true">2012 – 2014</span></div>
-    </article>
-    <article class="entry keep">
-      <div class="head"><span class="org edit" contenteditable="true">泰晤士河谷大学（Thames Valley University）<span class="role">经济学 · 学士</span></span><span class="when edit" contenteditable="true">2007 – 2010</span></div>
-    </article>
-  </section>
+
   <section class="sec">
     <h2 class="sec-h">工作经历</h2>
 
-    <article class="entry keep">
-      <div class="head"><span class="org edit" contenteditable="true">呼噜互动 / 喵跃科技（PurrLive / MeowLeap）<span class="role">呼噜互动首席执行官（CEO）</span></span><span class="when edit" contenteditable="true">2022.02 – 至今</span></div>
-      <p class="ctx edit" contenteditable="true">业务背景：全球月活超 <span class="nw">4.2 亿</span>的泛娱乐与兴趣社区平台；2022.02 任集团财务负责人，次季兼任呼噜互动 CEO，年底全职掌舵海外业务</p>
+    <article class="entry">
+      <div class="head"><span class="org edit" contenteditable="true">示例科技有限公司<span class="role">高级产品经理</span></span><span class="when edit" contenteditable="true">2023.03 – 至今</span></div>
+      <p class="ctx edit" contenteditable="true">业务背景：面向连锁零售门店的 SaaS 服务商，服务 <span class="nw">800+</span> 家门店</p>
       <div class="story edit" contenteditable="true">
-        <p>统筹全球战略与跨文化组织治理：<b>管理新加坡、欧洲、北美及东南亚 <span class="num">6,500+</span> 人团队</b>，直管 <span class="num">7</span> 位区域及内容安全、商业化、产品运营核心负责人。</p>
-        <p>双肩挑完成集团财务规划与资本架构过渡（2022.02 – 2022.12）；合规隔离与内容电商战役详见下方「关键项目」。</p>
+        <p>独立开发「智能补货助手」：整合门店销量与库存数据，<b>缺货率由 <span class="nw">12</span>% 降至 <span class="nw">6</span>%</b>，库存周转由 <span class="nw">1.8</span> 次提升至 <span class="nw">2.4</span> 次。</p>
+        <p>主导会员增长体系：设计积分、等级与裂变玩法，上线 <span class="nw">3 </span>个月，<b>月活用户提升 <span class="nw">40</span>%</b>。</p>
       </div>
     </article>
 
     <article class="entry keep">
-      <div class="head"><span class="org edit" contenteditable="true">橘子智能硬件（Tangerine Smart）<span class="role">海外事业部总裁 / 合伙人（历任 CFO、SVP）</span></span><span class="when edit" contenteditable="true">2017.06 – 2022.01</span></div>
-      <p class="ctx edit" contenteditable="true">业务背景：全球智能穿戴与家居 IoT 科技企业；2017.06 任 CFO，2019 升高级副总裁，2020 转任海外事业部总裁并晋升合伙人</p>
+      <div class="head"><span class="org edit" contenteditable="true">示例网络科技有限公司<span class="role">产品经理</span></span><span class="when edit" contenteditable="true">2020.07 – 2023.02</span></div>
+      <p class="ctx edit" contenteditable="true">业务背景：面向连锁餐饮的会员与营销服务商，覆盖 <span class="nw">8 </span>个城市</p>
       <div class="story edit" contenteditable="true">
-        <p>完成从集团资本掌舵人到海外一线 P&amp;L 一把手的跨界跃迁，统筹上市前后机构投资人沟通与全球化战略落地（代表战役见下方「关键项目」）。</p>
-      </div>
-    </article>
-
-    <article class="entry keep">
-      <div class="head"><span class="org edit" contenteditable="true">北极星创投（Polaris Growth Ventures）<span class="role">合伙人 · 亚太区负责人</span></span><span class="when edit" contenteditable="true">2014.07 – 2017.05</span></div>
-      <p class="ctx edit" contenteditable="true">业务背景：亚太知名成长期科技风险投资机构，聚焦消费互联网与 AI 应用股权投资</p>
-      <div class="story edit" contenteditable="true">
-        <p>主导亚太区成长期科技股权投资布局，<b>组合中 <span class="num">3</span> 家标的后续成功上市并成长为百亿美元级企业</b>，建立跨境资本与头部创始人合作网络。</p>
-      </div>
-    </article>
-
-    <article class="entry keep">
-      <div class="head"><span class="org edit" contenteditable="true">维多利亚证券（Victoria Capital）<span class="role">投资银行分析师</span></span><span class="when edit" contenteditable="true">2010.07 – 2012.07</span></div>
-      <p class="ctx edit" contenteditable="true">业务背景：欧洲老牌投资银行（伦敦办公室），聚焦 TMT 与新消费领域企业融资及跨境并购</p>
-      <div class="story edit" contenteditable="true">
-        <p>参与 TMT 与新消费领域企业融资及跨境并购执行，完成估值建模、交易筹备与国际资本市场运作支持。</p>
+        <p>从 <span class="nw">0 </span>到 <span class="nw">1 </span>搭建商家运营后台：覆盖招商、活动、结算流程，<b>商家入驻效率提升 <span class="nw">2 </span>倍</b>。</p>
+        <p>设计社群裂变活动：通过任务与奖励机制，<b>带来 <span class="nw">8 万+</span> 新用户</b>。</p>
       </div>
     </article>
   </section>
+
   <section class="sec">
-    <h2 class="sec-h">关键项目</h2>
-
+    <h2 class="sec-h">教育经历</h2>
     <article class="entry keep">
-      <div class="head"><span class="org edit" contenteditable="true">「琥珀堡垒（Project Amber）」跨国数据合规与本地治理<span class="role">总负责人 · 呼噜互动</span></span><span class="when edit" contenteditable="true">2022.05 – 至今</span></div>
+      <div class="head"><span class="org edit" contenteditable="true">示例大学<span class="role">信息管理与信息系统 · 本科</span></span><span class="when edit" contenteditable="true">2016.09 – 2020.06</span></div>
       <div class="story edit" contenteditable="true">
-        <p>面对欧美多法域数据主权审查与隐私监管压力，<b>主导搭建「琥珀堡垒」本地化数据隔离与第三方独立审计体系</b>；牵头完成 <span class="num">6</span> 轮跨国监管机构公开听证与合规答辩，保障欧美核心市场业务零中断运转。</p>
-      </div>
-    </article>
-
-    <article class="entry keep">
-      <div class="head"><span class="org edit" contenteditable="true">「喵市集（MeowMart）」内容电商新引擎与矩阵扩张<span class="role">总负责人 · 呼噜互动</span></span><span class="when edit" contenteditable="true">2022.08 – 至今</span></div>
-      <div class="story edit" contenteditable="true">
-        <p>在 <span class="num">4.2 亿+</span> 月活基盘上果断收缩 <span class="num">4</span> 条低 ROI 边缘试验线，预算聚焦合规基建与交易闭环；<b>推动「喵市集」在东南亚及欧洲快速起量成为第二增长曲线</b>，并兼管轻社区产品「猫薄荷（Catnip）」拓展海外生态。</p>
-      </div>
-    </article>
-
-    <article class="entry keep">
-      <div class="head"><span class="org edit" contenteditable="true">橘子智能海外百亿级 P&amp;L 扩张与渠道重构<span class="role">海外事业部总裁 · 橘子智能</span></span><span class="when edit" contenteditable="true">2020.03 – 2022.01</span></div>
-      <div class="story edit" contenteditable="true">
-        <p>打破早期单一线上跨境瓶颈，重构欧洲与拉美线下运营商及连锁商超渠道，同步理顺区域授权机制；<b>推动 <span class="num">2021</span> 年境外收入达约 <span class="num">386</span> 亿元（+<span class="num">42.8%</span>，占集团总收入 <span class="num">48%</span>），欧洲核心品类份额跻身前三</b>。</p>
-      </div>
-    </article>
-
-    <article class="entry keep">
-      <div class="head"><span class="org edit" contenteditable="true">橘子智能境外超大型 IPO 全流程统筹<span class="role">CFO / 总负责人 · 橘子智能</span></span><span class="when edit" contenteditable="true">2017.06 – 2019.08</span></div>
-      <div class="story edit" contenteditable="true">
-        <p>统筹不同投票权架构沟通、招股书撰写与全球路演定价，完成顶级主权基金及长线机构基石锚定；<b><span class="nw">2019.08</span> 成功挂牌上市，发行估值约 <span class="num">185</span> 亿美元（当年亚太区最大科技 IPO 之一）</b>。</p>
+        <p>校级一等奖学金（<span class="nw">2018</span>、<span class="nw">2019</span> 学年）。</p>
       </div>
     </article>
   </section>
+
   <section class="sec">
     <h2 class="sec-h">专业技能</h2>
     <div class="story edit" contenteditable="true">
-      <p>全球化经营与治理：海外核心市场 P&amp;L 操盘、千人级跨文化组织与区域授权管理、多产品矩阵协同、跨国数据安全合规与政企沟通。</p>
-      <p>资本战略与财务：大型境外 IPO 全流程统筹、一级市场投资判断、生态并购重组与股权架构、集团财务规划与风控体系。</p>
+      <p><b>产品工具</b>：Figma、Sketch、SQL</p>
+      <p><b>数据分析</b>：Tableau、Python</p>
+      <p><b>AI 工具</b>：Cursor、Claude Code，可独立开发并上线产品</p>
     </div>
   </section>
+
 </main>
 <dialog id="cropper" aria-label="裁剪头像">
   <div class="crop-title">上传并裁剪头像（5:6）</div>
