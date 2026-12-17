@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 254" width="180" height="254" role="img" aria-label="mono-terminal 工程规格书模板线框预览">
+  <!-- 纸面底色：纯白 #FFFFFF -->
+  <rect x="2" y="2" width="176" height="250" rx="6" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1.2"/>
+  <!-- 顶部深石墨黑边条 #18181B -->
+  <path d="M8 2h164a6 6 0 0 1 6 6v1H2V8a6 6 0 0 1 6-6z" fill="#18181B"/>
+
+  <!-- 报头：炭黑无衬线姓名 + 等宽规格联系表 -->
+  <rect x="14" y="17" width="52" height="9" rx="1.5" fill="#18181B"/>
+  <rect x="14" y="30" width="104" height="3" rx="1" fill="#71717A"/>
+  <rect x="14" y="36" width="78" height="2.8" rx="1" fill="#A1A1AA"/>
+  <line x1="14" y1="45" x2="166" y2="45" stroke="#18181B" stroke-width="1.2"/>
+
+  <!-- 01 // 个人总结 -->
+  <rect x="14" y="53" width="16" height="4.4" rx="1" fill="#0F766E"/>
+  <rect x="33" y="53" width="26" height="4.4" rx="1" fill="#18181B"/>
+  <line x1="63" y1="55.2" x2="166" y2="55.2" stroke="#E4E4E7" stroke-width="0.8"/>
+  <rect x="14" y="62.5" width="3" height="3" rx="0.5" fill="#0F766E"/>
+  <rect x="20" y="62.5" width="140" height="3" rx="1" fill="#A1A1AA"/>
+  <rect x="14" y="69" width="3" height="3" rx="0.5" fill="#0F766E"/>
+  <rect x="20" y="69" width="88" height="3" rx="1" fill="#A1A1AA"/>
+  <rect x="111" y="69" width="44" height="3" rx="1" fill="#0F766E"/>
+
+  <!-- 02 // 工作经历 -->
+  <rect x="14" y="81" width="16" height="4.4" rx="1" fill="#0F766E"/>
+  <rect x="33" y="81" width="26" height="4.4" rx="1" fill="#18181B"/>
+  <line x1="63" y1="83.2" x2="166" y2="83.2" stroke="#E4E4E7" stroke-width="0.8"/>
+
+  <!-- 经历 1：含浅灰左绿边技术栈规格条 + 灰底等宽日期 -->
+  <rect x="14" y="91" width="54" height="4.2" rx="1" fill="#18181B"/>
+  <rect x="72" y="91.5" width="28" height="3.2" rx="1" fill="#0F766E"/>
+  <rect x="134" y="90.5" width="32" height="5" rx="1.5" fill="#F4F4F5"/>
+  <rect x="137" y="92" width="26" height="2.2" rx="0.8" fill="#71717A"/>
+  <!-- 技术栈规格条 -->
+  <rect x="14" y="99" width="152" height="7.5" rx="1.5" fill="#F4F4F5"/>
+  <rect x="14" y="99" width="2.2" height="7.5" rx="0.5" fill="#0F766E"/>
+  <rect x="20" y="101.5" width="112" height="2.6" rx="0.8" fill="#71717A"/>
+
+  <rect x="14" y="112" width="3" height="3" rx="0.5" fill="#0F766E"/>
+  <rect x="20" y="112" width="90" height="3" rx="1" fill="#71717A"/>
+  <rect x="113" y="112" width="46" height="3" rx="1" fill="#0F766E"/>
+  <rect x="14" y="118.5" width="3" height="3" rx="0.5" fill="#0F766E"/>
+  <rect x="20" y="118.5" width="136" height="3" rx="1" fill="#A1A1AA"/>
+
+  <!-- 经历 2 -->
+  <rect x="14" y="131" width="48" height="4.2" rx="1" fill="#18181B"/>
+  <rect x="66" y="131.5" width="26" height="3.2" rx="1" fill="#0F766E"/>
+  <rect x="134" y="130.5" width="32" height="5" rx="1.5" fill="#F4F4F5"/>
+  <rect x="14" y="139" width="152" height="7.5" rx="1.5" fill="#F4F4F5"/>
+  <rect x="14" y="139" width="2.2" height="7.5" rx="0.5" fill="#0F766E"/>
+  <rect x="20" y="141.5" width="98" height="2.6" rx="0.8" fill="#71717A"/>
+
+  <rect x="14" y="152" width="3" height="3" rx="0.5" fill="#0F766E"/>
+  <rect x="20" y="152" width="82" height="3" rx="1" fill="#71717A"/>
+  <rect x="105" y="152" width="48" height="3" rx="1" fill="#0F766E"/>
+  <rect x="14" y="158.5" width="3" height="3" rx="0.5" fill="#0F766E"/>
+  <rect x="20" y="158.5" width="128" height="3" rx="1" fill="#A1A1AA"/>
+
+  <!-- 03 // 个人项目 / 开源 -->
+  <rect x="14" y="172" width="16" height="4.4" rx="1" fill="#0F766E"/>
+  <rect x="33" y="172" width="34" height="4.4" rx="1" fill="#18181B"/>
+  <line x1="71" y1="174.2" x2="166" y2="174.2" stroke="#E4E4E7" stroke-width="0.8"/>
+  <rect x="14" y="182" width="58" height="3.8" rx="1" fill="#27272A"/>
+  <rect x="14" y="189.5" width="142" height="3" rx="1" fill="#A1A1AA"/>
+
+  <!-- 04 // 教育与技能 -->
+  <rect x="14" y="203" width="16" height="4.4" rx="1" fill="#0F766E"/>
+  <rect x="33" y="203" width="26" height="4.4" rx="1" fill="#18181B"/>
+  <line x1="63" y1="205.2" x2="166" y2="205.2" stroke="#E4E4E7" stroke-width="0.8"/>
+  <rect x="14" y="213" width="76" height="3.6" rx="1" fill="#27272A"/>
+  <rect x="14" y="221" width="132" height="3" rx="1" fill="#A1A1AA"/>
+  <rect x="14" y="227.5" width="108" height="3" rx="1" fill="#D4D4D8"/>
+</svg>

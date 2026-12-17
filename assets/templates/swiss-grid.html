@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8">
-<!-- 1meow-resume 简历模板：只替换文字内容，不要改 CSS、工具栏和脚本。默认结构：个人总结（可选）→ 工作经历 → 教育经历 → 专业技能。 -->
+<!-- template: swiss-grid -->
+<!-- 1meow-resume 瑞士网格模板（oil-ui）：非对称 32mm 左索引列 + 右内容列，纯白墨黑 + 瑞士朱红强调。只替换文字内容，不要改 CSS、工具栏和脚本。 -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>简历模板 · 1meow-resume</title>
 <style>
@@ -20,10 +21,10 @@ body{background:#E9E5DD;color:var(--ink)}
 .edit:focus{background:rgba(44,74,110,.05)}
 .num{color:var(--blue)}
 .nw{white-space:nowrap}
-.nw.open{white-space:normal} /* 光标落在这个标记里打字时暂时放开，否则打进去的字全变成不能断开的一长串 */
+.nw.open{white-space:normal}
 .page .c-blue{color:var(--blue)}
 .page .c-ink{color:var(--ink)}
-b{font-weight:600}
+b,strong{font-weight:600}
 
 /* ── 报头：姓名、联系方式、照片 ───────── */
 .masthead{display:flex;justify-content:space-between;align-items:stretch;gap:9mm}
@@ -32,7 +33,7 @@ b{font-weight:600}
 .contact{font-size:calc(var(--fs) - .4pt);line-height:1.55;color:var(--faint)}
 .contact .tel{color:var(--ink);font-weight:500}
 .photo{display:block;width:21mm;height:25.2mm;object-fit:cover;border:.5pt solid var(--line)}
-.photo.no-photo{display:none} /* 图片文件缺失时由脚本加上，成品按无头像显示 */
+.photo.no-photo{display:none}
 .rule-double{margin-top:3.5mm;border-top:1.1pt solid var(--ink)}
 .rule-double::after{content:'';display:block;border-top:.5pt solid var(--ink);margin-top:1.2pt}
 
@@ -44,19 +45,17 @@ b{font-weight:600}
 .entry.keep{break-inside:avoid}
 .head{display:flex;justify-content:space-between;align-items:baseline;gap:6mm;break-after:avoid}
 .org{font-weight:700;font-size:calc(var(--fs) + .9pt)}
-.role{font-weight:var(--fw);margin-left:1.2em} /* 与公司名同字号，只靠字重区分：字号不同的话，页面被缩放显示时两种字会取整到不同的像素行，看着不齐 */
-.when{font-size:calc(var(--fs) - .5pt);color:var(--faint);white-space:nowrap} /* 日期沿用正文字体 */
+.role{font-weight:var(--fw);margin-left:1.2em}
+.when{font-size:calc(var(--fs) - .5pt);color:var(--faint);white-space:nowrap}
 .ctx{font-size:calc(var(--fs) - .7pt);color:var(--faint);margin-top:.4mm;line-height:1.45;break-after:avoid;text-wrap:pretty}
-.ctx:empty:not(:focus){display:none} /* 业务背景清空后整行不占位；浏览器残留的 <br> 由脚本在失焦 / 保存时清掉 */
+.ctx:empty:not(:focus){display:none}
 .ctx-add{margin-left:auto;margin-right:1mm;font-family:inherit;font-size:calc(var(--fs) - 2.5pt);line-height:1.3;color:var(--faint);background:transparent;border:.4pt dashed var(--line);border-radius:2px;padding:.2mm 1.4mm;cursor:pointer;opacity:.7}
 .ctx-add:hover,.ctx-add:focus-visible{background:rgba(44,74,110,.07);opacity:1}
-@media print{.ctx-add{display:none}} /* 加回来的按钮只在屏幕上出现，不打印 */
+@media print{.ctx-add{display:none}}
 .story{margin-top:var(--bullet-gap)}
 .story p{padding-left:3.8mm;text-indent:-3.8mm;margin-top:var(--bullet-gap);break-inside:avoid;text-wrap:pretty}
-.story p::before{content:'–';display:inline-block;width:3.8mm;text-indent:0;color:var(--dash)} /* 横杠占固定宽度的一列，第一行文字与折行严格对齐；text-indent:0 抵消从段落继承来的负缩进，否则横杠会被推出页边距 */
-/* 二级条目：标记和一级一样用横杠，只往里缩一级 */
+.story p::before{content:'–';display:inline-block;width:3.8mm;text-indent:0;color:var(--dash)}
 .story p.sub{padding-left:7.6mm}
-/* 无横杠的左对齐正文段 */
 .story p.plain{padding-left:0;text-indent:0}
 .story p.plain::before{content:none}
 
@@ -74,27 +73,78 @@ b{font-weight:600}
 .bar [data-color="blue"] .sw{background:radial-gradient(circle at center,#2C4A6E 0 5px,var(--paper) 5.5px 100%)}
 .bar .sep{width:1px;height:18px;background:rgba(255,255,255,.28)}
 .bar .label{opacity:.75}
+.bar label.chk{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border:1px solid rgba(255,255,255,.24);border-radius:4px;cursor:pointer;user-select:none;font-size:12px}
+.bar label.chk:hover{background:rgba(255,255,255,.12)}
+.bar label.chk input{margin:0;cursor:pointer;accent-color:#4d79c7}
+#pageCount{opacity:.85;font-variant-numeric:tabular-nums}
+#pageCount.warn{color:#FFD98A}
 #status{opacity:.9}
 #btnDiscard{border:0;text-decoration:underline;padding:5px 4px;color:#FFD98A}
 .bar small{opacity:.62;flex-basis:100%}
 
 @media print{
-  /* 纸色铺满整张纸：页边距设为 0，由简历自己在每一页留出边距（box-decoration-break 让每页都留）。
-     上不上色交给打印窗口的「背景图形」：勾选 = 米色铺满每一页；不勾选 = 纯白纸面。
-     不用「强制打印背景」：那种方式会贴着元素画，铺不满纸 */
   html,body{-webkit-print-color-adjust:economy;print-color-adjust:economy}
   html{background:var(--paper)}
-  body,.page{background:transparent}
+  body,.page{background:transparent;background-image:none!important}
   .bar{display:none!important}
   .page{margin:0;width:auto;min-height:0;box-shadow:none;zoom:1!important;
         padding:var(--my) var(--mx);-webkit-box-decoration-break:clone;box-decoration-break:clone}
   .edit:focus{background:none}
+  #addPhoto,#cropper,.photo.no-photo{display:none!important}
 }
+.photo{cursor:pointer;transition:opacity .15s}
+.photo:hover{opacity:.88}
+#addPhoto{width:21mm;height:25.2mm;flex:none;border:1px dashed #8F877A;border-radius:2px;background:rgba(44,74,110,.04);color:#2C4A6E;font:11px/1.4 -apple-system,"PingFang SC",sans-serif;cursor:pointer}
+#addPhoto:hover{background:rgba(44,74,110,.1)}
+#addPhoto[hidden]{display:none!important}
+#cropper{margin:auto;border:0;border-radius:12px;padding:18px 20px;width:min(320px,92vw);box-shadow:0 16px 40px rgba(0,0,0,.22);color:#1F2A38;font:13px/1.5 -apple-system,"PingFang SC",sans-serif}
+#cropper::backdrop{background:rgba(17,24,39,.52)}
+#cropper .crop-title{font-weight:600;font-size:14px;margin-bottom:10px}
+#cropper .crop-msg{min-height:18px;font-size:12px;color:#B91C1C;margin-bottom:6px}
+#cropper .crop-msg:empty{display:none}
+#cropper canvas{display:block;margin:0 auto 12px;width:180px;height:216px;background:#F1F5F9;border:1px solid #CBD5E1;border-radius:4px}
+#cropper .crop-ctrl{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+#cropper .crop-ctrl label{display:flex;align-items:center;gap:10px;font-size:12px;color:#475569}
+#cropper .crop-ctrl span{width:28px;flex:none}
+#cropper .crop-ctrl input{flex:1;accent-color:#2C4A6E}
+#cropper .crop-act{display:flex;align-items:center;gap:8px}
+#cropper .crop-sp{flex:1}
+#cropper button{border:1px solid #CBD5E1;border-radius:6px;padding:6px 12px;background:#fff;color:#1F2A38;font-size:12px;cursor:pointer}
+#cropper button:hover:not(:disabled){background:#F8FAFC}
+#cropper button.pri{background:#2C4A6E;border-color:#2C4A6E;color:#fff}
+#cropper button.pri:hover:not(:disabled){background:#233C5A}
+#cropper button:disabled{opacity:.4;cursor:default}
+
+/* ── 瑞士网格风（swiss-grid）oil-ui 视觉覆写 ── */
+:root{--paper:#FFFFFF;--ink:#111111;--blue:#C83226;--faint:#525252;--line:#D4D4D4;--dash:#111111;--mx:13mm;--my:12mm;--lh:1.58;--sec-gap:4.8mm;--entry-gap:3.6mm;--bullet-gap:.6mm}
+body{background:#E5E5E5}
+.page{font-family:"Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;min-height:297mm}
+.masthead{border-top:2.6pt solid #111111;padding-top:4.5mm;align-items:flex-end}
+.name{font-family:inherit;font-weight:800;font-size:23pt;letter-spacing:.02em;color:#111111;display:flex;align-items:center}
+.name::before{content:"";display:inline-block;width:7.5px;height:7.5px;background:#C83226;margin-right:8px;flex:none}
+.contact{font-size:8.8pt;font-family:"SF Mono","Menlo","PingFang SC",monospace;color:#404040;margin-top:2mm}
+.rule-double{display:none}
+.sec{display:grid;grid-template-columns:30mm 1fr;column-gap:6mm;border-top:.75pt solid #111111;padding-top:3.5mm;margin-top:var(--sec-gap)}
+.sec-h{grid-column:1;grid-row:1 / span 24;display:block;font-family:inherit;font-weight:800;font-size:9.2pt;letter-spacing:.14em;color:#111111;margin:0;padding-top:.4mm;line-height:1.35}
+.sec-h::after{display:none}
+.sec>:not(.sec-h){grid-column:2}
+.sec>.entry:first-of-type,.sec>.story:first-of-type{margin-top:0}
+.org{font-weight:700;color:#111111}
+.role{font-weight:500;color:#C83226;margin-left:.9em}
+.when{font-family:"SF Mono","Menlo","PingFang SC",monospace;font-size:8.5pt;color:#525252}
+.ctx{font-size:8.8pt;color:#525252;margin-top:.6mm}
+.story p::before{content:'—';color:#A3A3A3}
+.bar [data-color="blue"] .sw{background:radial-gradient(circle at center,#C83226 0 5px,#fff 5.5px 100%)}
+#addPhoto{border-color:#111111;color:#111111;background:#FAFAFA}
+#cropper button.pri{background:#111111;border-color:#111111}
+#cropper .crop-ctrl input{accent-color:#C83226}
+@media print{.page{min-height:0}body{background:#fff}}
 </style>
 </head>
-<body>
+<body data-print-hint="纯白印刷纸面，无需勾选背景图形即可高清打印">
 <div class="bar" id="bar">
   <button class="go" id="btnSave">保存</button>
+  <label class="chk" title="开启后可在报头原位上传或点击头像裁剪"><input id="showPhoto" type="checkbox">显示头像</label>
   <button id="btnDownload">下载 HTML</button>
   <button class="go" id="btnPrint">打印 / 导出 PDF</button>
   <span class="sep"></span>
@@ -111,11 +161,12 @@ b{font-weight:600}
   <button class="keep-focus" id="btnOutdent" title="升一级（Shift+Tab）：二级条目变回一级，一级条目变成不带横杠的正文">升一级</button>
   <span class="sep"></span>
   <button id="btnZoom">适合宽度</button>
+  <span id="pageCount"></span>
   <span id="status" role="status"></span>
   <button id="btnDiscard" hidden="">放弃这些修改</button>
-  <small>点击文字即可修改，粘贴只保留文字。选中一段正文后可以改颜色（黑 / 蓝）、加粗、斜体；正文分三档：无横杠的正文、一级条目、二级条目，用 Tab / Shift+Tab 切换，在条目开头按退格可以去掉横杠。字体和字号是固定的。点「保存」会写回这份 HTML 文件：第一次保存会弹出选文件的窗口，请在窗口里选中当前这份文件并选「替换」；选成别的文件名或别的文件夹，这份文件不会变。</small>
+  <small>点击文字即可修改，粘贴只保留文字。选中正文可改黑/蓝、加粗、斜体，Tab / Shift+Tab 切换条目层级；勾选「显示头像」后点击头像框可上传并裁剪。</small>
 </div>
-<main class="page">
+<main class="page" data-template="swiss-grid" data-ctx-label="业务背景">
 
   <header class="masthead">
     <div class="who">
@@ -176,6 +227,23 @@ b{font-weight:600}
   </section>
 
 </main>
+<dialog id="cropper" aria-label="裁剪头像">
+  <div class="crop-title">上传并裁剪头像（5:6）</div>
+  <input type="file" accept="image/jpeg,image/png,image/webp" hidden>
+  <p class="crop-msg" role="status"></p>
+  <canvas width="500" height="600"></canvas>
+  <div class="crop-ctrl">
+    <label><span>缩放</span><input aria-label="缩放" type="range" min="1" max="4" step=".01" value="1"></label>
+    <label><span>水平</span><input aria-label="水平" type="range" min="0" max="100" value="50"></label>
+    <label><span>垂直</span><input aria-label="垂直" type="range" min="0" max="100" value="50"></label>
+  </div>
+  <div class="crop-act">
+    <button type="button" data-act="pick">选择图片</button>
+    <span class="crop-sp"></span>
+    <button type="button" data-act="cancel">取消</button>
+    <button type="button" data-act="ok" class="pri" disabled>应用</button>
+  </div>
+</dialog>
 <script>
 (function(){
 'use strict';
@@ -183,6 +251,7 @@ const page=document.querySelector('.page'),bar=document.getElementById('bar'),st
 const btnDiscard=document.getElementById('btnDiscard'),btnZoom=document.getElementById('btnZoom');
 const btnBold=document.getElementById('btnBold'),btnItalic=document.getElementById('btnItalic');
 const btnIndent=document.getElementById('btnIndent'),btnOutdent=document.getElementById('btnOutdent');
+const pageCountEl=document.getElementById('pageCount');
 const BODY_BLOCKS='.story,.ctx,.contact'; // 只有这些正文区域可以改颜色、加粗、斜体
 // 正文可用的两种颜色，取自设计里的变量
 const COLORS=(()=>{const probe=document.createElement('span');probe.style.display='none';document.body.append(probe);
@@ -191,12 +260,29 @@ const COLORS=(()=>{const probe=document.createElement('span');probe.style.displa
 const COLOR_NAMES={ink:'黑色',blue:'蓝色'};
 let dirty=false,draftOk=false,draftTimer=null,baseHash='',actualSize=false,composing=false;
 
-// 当前文件名：下载和「保存」时的默认文件名
-const fileName=(()=>{try{const n=decodeURIComponent(location.pathname).split('/').filter(Boolean).pop()||'';return /\.html?$/i.test(n)?n:'简历.html'}catch(e){return '简历.html'}})();
-const DRAFT_KEY='resume-draft:'+fileName,HANDLE_KEY='resume-handle:'+fileName;
+function hash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return String(h)}
+
+// 当前文件名与路径键：避免不同目录下的同名文件互相覆盖草稿或文件句柄
+const pathRaw=(()=>{try{return decodeURIComponent(location.pathname)||''}catch(e){return ''}})();
+const fileName=(()=>{const n=pathRaw.split('/').filter(Boolean).pop()||'';return /\.html?$/i.test(n)?n:'简历.html'})();
+const pathScope=hash(pathRaw||fileName);
+const DRAFT_KEY='resume-draft:'+pathScope+':'+fileName;
+const HANDLE_KEY='resume-handle:'+pathScope+':'+fileName;
+const LAST_KEY='resume-last:'+pathScope+':'+fileName;
 
 let statusTimer=null;
 function setStatus(text,keep){clearTimeout(statusTimer);statusEl.textContent=text;if(!keep)statusTimer=setTimeout(()=>{statusEl.textContent=''},6000)}
+
+/* ── 屏幕预估页数：不改 DOM，按 210:297 比例估算 A4 页数 ── */
+function updatePageCount(){
+  if(!pageCountEl||!page||!page.offsetWidth)return;
+  const a4H=page.offsetWidth*(297/210);
+  const h=page.scrollHeight;
+  const pages=Math.max(1,Math.ceil((h-6)/a4H));
+  const lastRatio=Math.round(((h-(pages-1)*a4H)/a4H)*100);
+  pageCountEl.textContent=pages===1?'约 1 页':'约 '+pages+' 页（末页约占 '+Math.max(1,Math.min(100,lastRatio))+'%）';
+  pageCountEl.classList.toggle('warn',pages>1&&lastRatio<=18);
+}
 
 /* ── 数字和单位不拆行；重复执行结果不变 ──
    只在页面加载、打印、保存时包标记，不在打字过程中包 */
@@ -245,30 +331,33 @@ function workEntries(){ // 只有「工作经历」里的条目才该有业务�
   });
   return out;
 }
+const ctxLabel=page.dataset.ctxLabel||'业务背景';
+const ctxAllowed=page.dataset.ctxAllowed!=='false';
 function removeEmptyCtx(el){ // 空的业务背景行整行移除，并让公司行里的加回按钮出现
   if(!el||!el.parentNode||el.textContent.trim())return false;
   el.remove();syncCtxAdders();markDirty();
-  setStatus('空的业务背景行已删除，可点公司行里的「＋ 业务背景」加回');updateToolbarState();
+  setStatus('空的'+ctxLabel+'行已删除，可点公司行里的「＋ '+ctxLabel+'」加回');updateToolbarState();
   return true;
 }
 function addCtx(entry){ // 加回一条业务背景行，光标放在冒号后面
   const head=entry.querySelector('.head');if(!head)return;
   const p=document.createElement('p');
-  p.className='ctx edit';p.setAttribute('contenteditable','true');p.textContent='业务背景：';
+  p.className='ctx edit';p.setAttribute('contenteditable','true');p.textContent=ctxLabel+'：';
   head.after(p);
   syncCtxAdders();
   p.focus();
   const r=document.createRange();r.selectNodeContents(p);r.collapse(false);
   const s=window.getSelection();s.removeAllRanges();s.addRange(r);
-  markDirty();updateToolbarState();setStatus('已加回业务背景行，接着输入就行');
+  markDirty();updateToolbarState();setStatus('已加回'+ctxLabel+'行，接着输入就行');
 }
 function syncCtxAdders(){ // 缺业务背景行的工作经历，在公司行里放一个小按钮；有 ctx 就收起
+  if(!ctxAllowed)return;
   workEntries().forEach(entry=>{
     let b=entry.querySelector('.head > .ctx-add');
     if(entry.querySelector(':scope > .ctx')){if(b)b.remove();return}
     if(b)return;
     b=document.createElement('button');
-    b.type='button';b.className='ctx-add';b.textContent='＋ 业务背景';b.title='给这条经历加回业务背景行';
+    b.type='button';b.className='ctx-add';b.textContent='＋ '+ctxLabel;b.title='给这条经历加回'+ctxLabel+'行';
     b.addEventListener('click',()=>addCtx(entry));
     const head=entry.querySelector('.head'),when=head.querySelector('.when');
     if(when)head.insertBefore(b,when);else head.append(b); // 按钮放在日期左边，日期仍贴右边
@@ -276,14 +365,13 @@ function syncCtxAdders(){ // 缺业务背景行的工作经历，在公司行里
 }
 
 /* ── 草稿：修改先暂存在本浏览器，刷新不丢；写回文件后清除 ── */
-function hash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return String(h)}
 function saveDraft(){
   if(!dirty)return; // 已经写回文件就不用再暂存
   try{localStorage.setItem(DRAFT_KEY,JSON.stringify({base:baseHash,html:page.innerHTML}));draftOk=true;setStatus('修改已暂存，点「保存」写回文件')}
   catch(e){draftOk=false}
 }
 function clearDraft(){try{localStorage.removeItem(DRAFT_KEY)}catch(e){}}
-function markDirty(){dirty=true;clearTimeout(draftTimer);draftTimer=setTimeout(saveDraft,600)}
+function markDirty(){dirty=true;clearTimeout(draftTimer);draftTimer=setTimeout(saveDraft,600);updatePageCount()}
 function restoreDraft(){
   try{
     const raw=localStorage.getItem(DRAFT_KEY);if(!raw)return;
@@ -302,7 +390,14 @@ function idbSet(k,v){return idbOpen().then(db=>new Promise((resolve,reject)=>{co
 function writeToFile(handle,html){return handle.createWritable().then(w=>w.write(new Blob([html],{type:'text/html'})).then(()=>w.close()))}
 function serialize(){ // 从页面副本输出：去掉工具栏的临时状态，颜色统一写成样式类
   const root=document.documentElement.cloneNode(true),p=root.querySelector('.page');
+  const portrait=p.querySelector('.photo'),livePhoto=page.querySelector('.photo'),showBox=document.getElementById('showPhoto');
+  p.querySelectorAll('#addPhoto').forEach(el=>el.remove());
+  const dlgEl=root.querySelector('#cropper');if(dlgEl)dlgEl.removeAttribute('open');
+  if(portrait&&showBox&&(!showBox.checked||!livePhoto||!livePhoto.naturalWidth)){
+    portrait.setAttribute('src','assets/photo.jpg');portrait.classList.add('no-photo');
+  }
   p.style.zoom='';root.querySelector('#status').textContent='';root.querySelector('#btnDiscard').hidden=true;
+  if(root.querySelector('#pageCount'))root.querySelector('#pageCount').textContent='';
   root.querySelector('#btnZoom').textContent='适合宽度';
   root.querySelectorAll('.bar button.on').forEach(b=>b.classList.remove('on'));
   p.querySelectorAll('.nw.open').forEach(x=>x.classList.remove('open'));
@@ -319,12 +414,17 @@ function savedMsg(name){ // 写回后说清楚写的是哪个文件：选了别�
     :'已保存到「'+name+'」——不是当前文件「'+fileName+'」，当前文件没有变化';
 }
 /* ── 记住上次写回了哪个文件：重新打开时，如果上次存的是别的文件，直接提示出来 ── */
-const LAST_KEY='resume-last:'+fileName;
 function rememberSaved(name){try{localStorage.setItem(LAST_KEY,JSON.stringify({name,time:new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})}))}catch(e){}}
 function showLastSaved(){
   try{const d=JSON.parse(localStorage.getItem(LAST_KEY)||'null');
     if(d&&d.name&&d.name!==fileName)setStatus('注意：上次（'+d.time+'）保存到了「'+d.name+'」，不是当前文件「'+fileName+'」，当前文件里没有那次修改',true);
   }catch(e){}
+}
+function hasExternalPhoto(){
+  const img=document.querySelector('.photo');
+  if(!img||img.classList.contains('no-photo'))return false;
+  const src=img.getAttribute('src')||'';
+  return src&&!/^data:/i.test(src);
 }
 function download(html){
   const blob=new Blob([html],{type:'text/html;charset=utf-8'}),a=document.createElement('a');
@@ -352,7 +452,8 @@ async function save(){
     }catch(e){if(e&&e.name==='AbortError'){setStatus('已取消保存');return}}
   }
   download(html);
-  setStatus('当前环境不能直接写文件：已下载一份，请用它替换原文件',true);
+  const photoTip=hasExternalPhoto()?'（移动或覆盖时注意保留同级 assets/photo.jpg，否则头像会自动隐藏）':'';
+  setStatus('当前环境不能直接写文件：已下载一份，请用它替换原文件'+photoTip,true);
 }
 
 /* ── 颜色、加粗、斜体：只作用于正文 ── */
@@ -383,8 +484,6 @@ function applyColor(key){
   const s=selectionRoot();
   if(!s||s.sel.isCollapsed){setStatus('先选中要改颜色的正文');return}
   if(!s.el.closest(BODY_BLOCKS)){setStatus('姓名、公司行、日期和板块标题是固定样式，只能改正文');return}
-  // 浏览器改色时只认「内联颜色」：整段选中时，靠样式类上色的文字（蓝色数字等）会被它跳过。
-  // 所以先把选区里这类文字改成内联颜色，浏览器才会替换；撤销时它会把这些内联颜色原样还原。
   const r=s.sel.getRangeAt(0);
   page.querySelectorAll('.num,.c-blue,.c-ink').forEach(el=>{
     if(!r.intersectsNode(el))return;
@@ -447,15 +546,13 @@ function updateToolbarState(){ // 让按钮反映光标所在文字的样式
   // 层级按钮：只在正文区域可用；正文不能再升，二级条目不能再降
   const ap=currentParagraph(),lv=ap?levelOf(ap):null;
   btnOutdent.disabled=lv===null||lv===0;btnIndent.disabled=lv===null||lv===2;
-  // 光标落在防拆行标记里：输入法打字期间暂时放开它，其余的恢复；
-  // 已经打过字、不再是原来内容的外壳，光标一离开就拆掉（输入法上屏后连光标所在的也拆）
   const n=s&&s.sel.anchorNode,host=n&&n.nodeType===3?n.parentElement.closest('.nw'):null;
   page.querySelectorAll('.nw.open').forEach(x=>{
     if(x===host)return;
     x.classList.remove('open');
     if(!isIntact(x))x.replaceWith(...x.childNodes);
   });
-  if(host&&(isIntact(host)||composing))host.classList.add('open'); // 输入法打字期间一律先放开，上屏后再拆
+  if(host&&(isIntact(host)||composing))host.classList.add('open');
   else if(host)host.replaceWith(...host.childNodes);
 }
 let stateTimer=null;
@@ -478,7 +575,7 @@ page.addEventListener('keydown',e=>{
     if(e.key.toLowerCase()==='u'||!el.closest(BODY_BLOCKS))e.preventDefault();
     return;
   }
-  if(e.key==='Tab'&&!e.isComposing&&el.classList.contains('story')){ // 正文区域：Tab 降一级，Shift+Tab 升一级（其余地方 Tab 照常切换焦点）
+  if(e.key==='Tab'&&!e.isComposing&&el.classList.contains('story')){ // 正文区域：Tab 降一级，Shift+Tab 升一级
     e.preventDefault();shiftLevel(e.shiftKey?-1:1);return;
   }
   if(e.key==='Backspace'&&el.classList.contains('story')){ // 在条目开头按退格：先去掉横杠 / 层级，到了正文开头才合并到上一段
@@ -491,11 +588,11 @@ page.addEventListener('keydown',e=>{
   }
   if(e.key==='Enter'&&!e.shiftKey){
     const p=currentParagraph(),empty=p&&!p.textContent.trim(),lv=p?levelOf(p):-1;
-    if(el.classList.contains('contact')){e.preventDefault();document.execCommand('insertLineBreak')}             // 联系方式里只换行
-    else if(!el.classList.contains('story'))e.preventDefault();                                                 // 公司行、日期、姓名不换行
-    else if(empty&&lv>0){e.preventDefault();shiftLevel(-1)}                                                     // 空的二级条目上回车 = 回到一级；空的一级条目上回车 = 变成正文
-    else if(empty&&p.previousElementSibling){e.preventDefault();removeEmptyParagraph(p)}                        // 空的正文段上回车 = 删掉这一段
-  }                                                                                                 // 其余情况回车 = 新增一段，沿用当前形态
+    if(el.classList.contains('contact')){e.preventDefault();document.execCommand('insertLineBreak')}
+    else if(!el.classList.contains('story'))e.preventDefault();
+    else if(empty&&lv>0){e.preventDefault();shiftLevel(-1)}
+    else if(empty&&p.previousElementSibling){e.preventDefault();removeEmptyParagraph(p)}
+  }
 });
 page.addEventListener('paste',e=>{ // 粘贴只保留文字，不带外来格式
   const el=e.target.closest('.edit');if(!el)return;
@@ -503,14 +600,13 @@ page.addEventListener('paste',e=>{ // 粘贴只保留文字，不带外来格式
   e.preventDefault();
   if(!text)return;
   const lines=text.replace(/\r\n?/g,'\n').split('\n');
-  if(el.classList.contains('story'))document.execCommand('insertText',false,lines.join('\n')); // 正文里：每一行各成一条
+  if(el.classList.contains('story'))document.execCommand('insertText',false,lines.join('\n'));
   else if(el.classList.contains('contact'))lines.forEach((ln,i)=>{if(i)document.execCommand('insertLineBreak');if(ln)document.execCommand('insertText',false,ln)});
-  else document.execCommand('insertText',false,lines.join(' ').replace(/\s+/g,' ').trim());     // 公司行、日期这类单行栏位：并成一行
-  sanitize(el);updateToolbarState(); // 粘贴位置原有的「不换行」会被浏览器带给新内容，立刻放开
+  else document.execCommand('insertText',false,lines.join(' ').replace(/\s+/g,' ').trim());
+  sanitize(el);updateToolbarState();updatePageCount();
 });
-document.addEventListener('dragover',e=>e.preventDefault()); // 拖入文件时不让页面跳走
+document.addEventListener('dragover',e=>e.preventDefault());
 document.addEventListener('drop',e=>e.preventDefault());
-// 回车拆段、粘贴、撤销这类会改变结构的操作之后清一次；逐字打字不碰结构（输入法上屏后由光标变化触发清理）
 const TYPING=/^insert(Text|Composition|FromComposition)$|^delete(Content|Word)(Backward|Forward)$/;
 page.addEventListener('input',e=>{
   markDirty();updateToolbarState();syncCtxAdders();
@@ -519,15 +615,15 @@ page.addEventListener('input',e=>{
 });
 page.addEventListener('compositionstart',()=>{composing=true});
 page.addEventListener('compositionend',()=>{composing=false;setTimeout(updateToolbarState,0)});
-page.addEventListener('focusout',()=>{composing=false}); // 输入法还没上屏就点走了，也不能一直停在「打字中」
-// 离开一个条目时收尾：恢复被放开的标记，拆掉里面打过字、已经不像数字的外壳
+page.addEventListener('focusout',()=>{composing=false});
 page.addEventListener('focusout',e=>{
   const el=e.target.closest('.edit');if(!el)return;
   setTimeout(()=>{
     if(el.contains(document.activeElement))return;
     el.querySelectorAll('.nw.open').forEach(x=>x.classList.remove('open'));
     if(sanitize(el))markDirty();
-    if(el.classList.contains('ctx'))removeEmptyCtx(el); // 清空的业务背景行整行移除，不留空行
+    if(el.classList.contains('ctx'))removeEmptyCtx(el);
+    updatePageCount();
   },0);
 });
 page.addEventListener('focusin',()=>{try{document.execCommand('defaultParagraphSeparator',false,'p')}catch(e){}});
@@ -536,12 +632,13 @@ function fitScreen(){
   const z=Math.min(1,(window.innerWidth-12)/870),fit=!actualSize&&z<0.98;
   page.style.zoom=fit?z.toFixed(3):'';
   btnZoom.textContent=fit?'实际大小':'适合宽度';
+  updatePageCount();
 }
 window.addEventListener('resize',fitScreen);
 window.addEventListener('beforeunload',e=>{if(dirty&&!draftOk){e.preventDefault();e.returnValue='有还没保存到文件的修改'}});
 
 /* ── 工具条 ── */
-bar.addEventListener('mousedown',e=>{if(e.target.closest('.keep-focus'))e.preventDefault()}); // 点这些按钮时不丢焦点和选区
+bar.addEventListener('mousedown',e=>{if(e.target.closest('.keep-focus'))e.preventDefault()});
 bar.querySelectorAll('.color-btn').forEach(b=>b.addEventListener('click',()=>applyColor(b.dataset.color)));
 btnBold.addEventListener('click',()=>toggleFormat('bold'));
 btnItalic.addEventListener('click',()=>toggleFormat('italic'));
@@ -550,31 +647,88 @@ btnOutdent.addEventListener('click',()=>shiftLevel(-1));
 document.getElementById('btnUndo').addEventListener('click',()=>historyStep('undo'));
 document.getElementById('btnRedo').addEventListener('click',()=>historyStep('redo'));
 document.getElementById('btnSave').addEventListener('click',save);
-document.getElementById('btnDownload').addEventListener('click',()=>{download(serialize());setStatus('已下载，请用它替换原文件')});
+document.getElementById('btnDownload').addEventListener('click',()=>{
+  download(serialize());
+  const photoTip=hasExternalPhoto()?'（注意保留同级 assets/photo.jpg，否则头像会隐藏）':'';
+  setStatus('已下载，请用它替换原文件'+photoTip);
+});
 document.getElementById('btnPrint').addEventListener('click',()=>{
-  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur(); // 先结束编辑，再整理标记
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   noBreak(page);normalizeColors(page);dropEmptyCtx(page);
-  if(window.confirm('导出 PDF 时请确认这几项：\n\n1. 目标打印机：另存为 PDF\n2. 页面：所有页面（不要选「仅限奇数页」之类）\n3. 纸张 A4，边距「默认」，关闭「页眉和页脚」\n4. 想要米色纸面：勾选「背景图形」；不勾选就是纯白纸面\n\n都设好后保存。是否现在打开打印窗口？'))window.print();
+  if(window.confirm('导出 PDF 时请确认这几项：\n\n1. 目标打印机：另存为 PDF\n2. 页面：所有页面（不要选「仅限奇数页」之类）\n3. 纸张 A4，边距「默认」，关闭「页眉和页脚」\n4. 想要纸面底色：勾选「背景图形」；不勾选就是纯白纸面\n\n都设好后保存。是否现在打开打印窗口？'))window.print();
 });
 btnZoom.addEventListener('click',()=>{actualSize=!actualSize;fitScreen()});
 btnDiscard.addEventListener('click',()=>{clearDraft();dirty=false;location.reload()});
 
-/* 照片：文件找不到或加载失败时隐藏，成品直接显示为无头像简历 */
-const photoEl=document.querySelector('.photo');
-if(photoEl){
-  const showPhoto=()=>photoEl.classList.remove('no-photo');
-  const hidePhoto=()=>photoEl.classList.add('no-photo');
-  photoEl.addEventListener('load',showPhoto);
-  photoEl.addEventListener('error',hidePhoto);
-  if(photoEl.complete&&photoEl.naturalWidth===0)hidePhoto();
+/* 照片：勾选「显示头像」后在原位展示上传框，点击头像或上传框弹出裁剪窗（缩放/水平/垂直） */
+function initPhoto(){
+  const show=document.getElementById('showPhoto'),img=page.querySelector('.photo'),dlg=document.getElementById('cropper');
+  if(!show||!img||!dlg)return;
+  page.querySelectorAll('#addPhoto').forEach(el=>el.remove());
+  const add=document.createElement('button');
+  add.type='button';add.id='addPhoto';add.textContent='＋ 上传头像';add.hidden=true;
+  img.after(add);img.tabIndex=0;img.setAttribute('role','button');img.setAttribute('aria-label','更换或裁剪头像');img.title='点击更换或裁剪头像';
+  const canvas=dlg.querySelector('canvas'),ctx=canvas.getContext('2d');
+  const [file,z,x,y]=dlg.querySelectorAll('input');
+  const pick=dlg.querySelector('[data-act="pick"]'),ok=dlg.querySelector('[data-act="ok"]'),cancel=dlg.querySelector('[data-act="cancel"]');
+  const msg=dlg.querySelector('.crop-msg');
+  let source=null,seq=0;
+
+  function sync(){
+    const ready=img.naturalWidth>0&&!!img.getAttribute('src');
+    if(show.checked&&ready)img.classList.remove('no-photo');else img.classList.add('no-photo');
+    add.hidden=!show.checked||ready;
+    updatePageCount();
+  }
+  show.checked=!!img.getAttribute('src')&&!img.classList.contains('no-photo');
+  img.addEventListener('load',()=>{if(!img.hasAttribute('data-off'))show.checked=true;sync()});
+  img.addEventListener('error',()=>{if(!img.hasAttribute('data-off'))show.checked=false;sync()});
+  if(img.complete&&!img.naturalWidth)show.checked=false;
+  show.onchange=()=>{img.toggleAttribute('data-off',!show.checked);sync();markDirty()};
+  sync();
+
+  function draw(){
+    if(!source)return;
+    const w=source.naturalWidth,h=source.naturalHeight,scale=Math.max(500/w,600/h)*Number(z.value);
+    ctx.fillStyle='#ffffff';ctx.fillRect(0,0,500,600);
+    ctx.drawImage(source,(500-w*scale)*x.value/100,(600-h*scale)*y.value/100,w*scale,h*scale);
+  }
+  [z,x,y].forEach(el=>el.oninput=draw);
+  function openCropper(autoPick){
+    dlg.showModal();
+    if(!autoPick&&img.naturalWidth>0){
+      source=img;z.value=1;x.value=y.value=50;draw();ok.disabled=false;
+    }else if(autoPick){file.value='';file.click()}
+  }
+  add.onclick=()=>openCropper(true);
+  img.onclick=()=>openCropper(false);
+  img.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();img.click()}};
+  pick.onclick=()=>{file.value='';file.click()};
+  file.onchange=async()=>{
+    const f=file.files&&file.files[0];if(!f)return;
+    const id=++seq;source=null;ok.disabled=true;msg.textContent='';ctx.clearRect(0,0,500,600);
+    if(!/^image\/(jpeg|png|webp)$/.test(f.type)){msg.textContent='请选择 JPG、PNG 或 WebP 图片';return}
+    const url=URL.createObjectURL(f),tmp=new Image();
+    try{tmp.src=url;await tmp.decode();if(id!==seq)return;source=tmp;z.value=1;x.value=y.value=50;draw();ok.disabled=false}
+    catch{if(id===seq)msg.textContent='无法读取图片，请重新选择'}
+    finally{URL.revokeObjectURL(url)}
+  };
+  ok.onclick=()=>{
+    if(!source)return;
+    img.removeAttribute('data-off');img.src=canvas.toDataURL('image/jpeg',.92);
+    show.checked=true;sync();markDirty();setStatus('头像已更新并内嵌（点「保存」写回文件）');dlg.close();
+  };
+  cancel.onclick=()=>dlg.close();
+  dlg.onclose=()=>{seq++;source=null;file.value='';ok.disabled=true;msg.textContent='';ctx.clearRect(0,0,500,600)};
 }
 
 noBreak(page);
 normalizeColors(page);
 baseHash=hash(page.innerHTML);
-showLastSaved(); // 先提示上次存到了哪儿；下面如果有草稿要恢复，恢复提示会盖过它
+showLastSaved();
 restoreDraft();
-noBreak(page); // 恢复的草稿里可能有打到一半的外壳
+initPhoto();
+noBreak(page);
 normalizeColors(page);
 page.querySelectorAll('.nw.open').forEach(x=>x.classList.remove('open'));
 syncCtxAdders();
@@ -582,6 +736,4 @@ fitScreen();
 updateToolbarState();
 })();
 </script>
-
-
 </body></html>

@@ -6,21 +6,36 @@
     python3 scripts/check_resume.py 简历/张三-示例科技.html
     python3 scripts/check_resume.py --strict 简历/张三-示例科技.html
 
-检查模板结构、工具栏、打印 CSS、可编辑块、残留示例内容、默认板块、实习/个人项目单列、照片、加粗预算和早期公司条目数。
-这不是浏览器，不能替代打印预览；它只拦结构性错误。
+基于标准库 html.parser 解析 DOM，检查：
+- 模板标识与 main.page 唯一性
+- 工具栏控件与黑/蓝改色按钮
+- @page A4 与打印隐藏 .bar
+- 可编辑块、无外部脚本/样式依赖、无禁用内联样式、无 <ul>/<li>
+- 板块顺序、实习/个人项目单列、<b>/<strong> 加粗预算（≤8）、空 .ctx 行
+- 早期公司要点条数（≤3）与日期格式
+- 模板示例残留、照片路径与页面标题
 
---strict 用于交付前：模板示例残留、未替换标题会直接失败；
+--strict 用于交付前门禁：模板示例残留、未替换标题、超加粗预算、早期公司超 3 条会直接失败；
 普通模式只提示，方便边写边查。
 
 退出码：0 = 通过（可有警告）；1 = 有必须修复的问题；2 = 用法/文件错误。
 """
 
-import html as html_lib
+from html.parser import HTMLParser
 import re
 import sys
 from pathlib import Path
+from typing import Dict, List, Optional, Tuple
 
 BOLD_LIMIT = 8
+KNOWN_TEMPLATES = {
+    "classic-single",
+    "apple-clean",
+    "business-blue",
+    "swiss-grid",
+    "editorial-serif",
+    "mono-terminal",
+}
 
 REQUIRED_IDS = [
     "bar",
@@ -33,12 +48,13 @@ REQUIRED_IDS = [
     "btnItalic",
     "btnIndent",
     "btnOutdent",
+    "showPhoto",
+    "cropper",
     "btnZoom",
     "status",
     "btnDiscard",
 ]
 
-# 必须替换的虚构身份
 PLACEHOLDERS = [
     "林知远",
     "示例科技",
@@ -48,7 +64,6 @@ PLACEHOLDERS = [
     "lin.zhiyuan@example.com",
 ]
 
-# 模板示例里比较具体的句子/数字；换掉姓名但忘了换示例要点时，用这些提示
 TEMPLATE_SAMPLES = [
     "智能补货助手",
     "缺货率由 12% 降至 6%",
@@ -58,15 +73,158 @@ TEMPLATE_SAMPLES = [
     "8 万+ 新用户",
     "籍贯杭州",
     "example.com",
+    "核心接口 P99 耗时由 420ms 降至 45ms",
 ]
+
+VOID_TAGS = {
+    "area",
+    "base",
+    "br",
+    "col",
+    "embed",
+    "hr",
+    "img",
+    "input",
+    "link",
+    "meta",
+    "param",
+    "source",
+    "track",
+    "wbr",
+}
+
+FORBIDDEN_INLINE_CSS = re.compile(
+    r"(?:^|;)\s*(?:font-size|font-family|line-height|letter-spacing|margin|padding|color|font-weight|text-decoration)\s*:",
+    re.I,
+)
+INTERN_ROLE_RE = re.compile(r"(?:实习生(?:\s*[（(][^）)]*[）)])?|[（(]实习[)）]|/实习|实习)$")
+PERSONAL_PROJECT_RE = re.compile(r"个人项目")
+
+
+class Node:
+    def __init__(self, tag: str, attrs: Dict[str, str]) -> None:
+        self.tag = tag
+        self.attrs = attrs
+        self.classes = set((attrs.get("class") or "").split())
+        self.children: List["Node"] = []
+        self.contents: List[object] = []
+
+    def append_child(self, child: "Node") -> None:
+        self.children.append(child)
+        self.contents.append(child)
+
+    def append_text(self, s: str) -> None:
+        self.contents.append(s)
+
+    def full_text(self) -> str:
+        buf: List[str] = []
+        for item in self.contents:
+            if isinstance(item, str):
+                buf.append(item)
+            else:
+                buf.append(item.full_text())
+        return "".join(buf)
+
+    def find_all(self, tag: Optional[str] = None, cls: Optional[str] = None) -> List["Node"]:
+        res: List[Node] = []
+        for ch in self.children:
+            if (tag is None or ch.tag == tag) and (cls is None or cls in ch.classes):
+                res.append(ch)
+            res.extend(ch.find_all(tag, cls))
+        return res
+
+    def find_first(self, tag: Optional[str] = None, cls: Optional[str] = None) -> Optional["Node"]:
+        for ch in self.children:
+            if (tag is None or ch.tag == tag) and (cls is None or cls in ch.classes):
+                return ch
+            hit = ch.find_first(tag, cls)
+            if hit is not None:
+                return hit
+        return None
+
+
+class DOMBuilder(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.root = Node("document", {})
+        self.stack: List[Node] = [self.root]
+        self.comments: List[str] = []
+        self.styles: List[str] = []
+        self.all_nodes: List[Node] = []
+        self._in_style = False
+        self._style_buf: List[str] = []
+
+    def handle_starttag(self, tag: str, attrs: List[Tuple[str, Optional[str]]]) -> None:
+        t = tag.lower()
+        attr_map = {k.lower(): (v if v is not None else "") for k, v in attrs}
+        node = Node(t, attr_map)
+        self.stack[-1].append_child(node)
+        self.all_nodes.append(node)
+        if t == "style":
+            self._in_style = True
+            self._style_buf = []
+        if t not in VOID_TAGS:
+            self.stack.append(node)
+
+    def handle_startendtag(self, tag: str, attrs: List[Tuple[str, Optional[str]]]) -> None:
+        t = tag.lower()
+        attr_map = {k.lower(): (v if v is not None else "") for k, v in attrs}
+        node = Node(t, attr_map)
+        self.stack[-1].append_child(node)
+        self.all_nodes.append(node)
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        if t == "style" and self._in_style:
+            self.styles.append("".join(self._style_buf))
+            self._in_style = False
+            self._style_buf = []
+        for idx in range(len(self.stack) - 1, 0, -1):
+            if self.stack[idx].tag == t:
+                del self.stack[idx:]
+                break
+
+    def handle_data(self, data: str) -> None:
+        if self._in_style:
+            self._style_buf.append(data)
+        self.stack[-1].append_text(data)
+
+    def handle_comment(self, data: str) -> None:
+        self.comments.append(data.strip())
+
+
+def extract_media_blocks(css_text: str, media_query: str) -> List[str]:
+    clean = re.sub(r"/\*.*?\*/", "", css_text, flags=re.S)
+    blocks: List[str] = []
+    for m in re.finditer(rf"@media\s+{media_query}\s*\{{", clean, re.I):
+        depth = 1
+        i = m.end()
+        while i < len(clean) and depth > 0:
+            if clean[i] == "{":
+                depth += 1
+            elif clean[i] == "}":
+                depth -= 1
+            i += 1
+        blocks.append(clean[m.end() : i - 1])
+    return blocks
+
+
+def has_bold_marker(p_node: Node) -> bool:
+    for node in p_node.find_all():
+        if node.tag in ("b", "strong"):
+            return True
+        st = node.attrs.get("style", "")
+        if re.search(r"font-weight\s*:\s*(?:bold|[6-9]00)", st, re.I):
+            return True
+    return False
 
 
 class Result:
     def __init__(self, strict: bool) -> None:
         self.strict = strict
-        self.fails = []
-        self.warns = []
-        self.passes = []
+        self.fails: List[str] = []
+        self.warns: List[str] = []
+        self.passes: List[str] = []
 
     def fail(self, msg: str) -> None:
         self.fails.append(msg)
@@ -75,7 +233,6 @@ class Result:
         self.warns.append(msg)
 
     def gate(self, msg: str) -> None:
-        """交付门禁：严格模式失败，普通模式提醒。"""
         if self.strict:
             self.fails.append(msg)
         else:
@@ -85,122 +242,156 @@ class Result:
         self.passes.append(msg)
 
 
+def detect_template(dom: DOMBuilder, pages: List[Node]) -> str:
+    if pages and pages[0].attrs.get("data-template"):
+        return pages[0].attrs["data-template"].strip()
+    for c in dom.comments:
+        m = re.match(r"template\s*:\s*([a-z0-9_-]+)", c, re.I)
+        if m:
+            return m.group(1).lower()
+    return "classic-single"
+
+
 def check(path: Path, strict: bool = False) -> Result:
     r = Result(strict)
     text = path.read_text(encoding="utf-8")
-    # 去掉标签后的纯文本，用于匹配被 <span> 拆开的示例要点
-    plain = html_lib.unescape(re.sub(r"<[^>]+>", "", text))
 
-    # 1. 只有一个 .page
-    pages = re.findall(r"<main\b[^>]*class=\"[^\"]*\bpage\b", text)
+    dom = DOMBuilder()
+    dom.feed(text)
+    dom.close()
+
+    plain = dom.root.full_text()
+
+    # 1. 只有一个 main.page 与模板识别
+    pages = [n for n in dom.all_nodes if n.tag == "main" and "page" in n.classes]
     if len(pages) == 1:
         r.ok("只有一个 main.page")
     elif not pages:
-        r.fail("找不到 <main class=\"page\">；这不是模板生成的文件")
+        r.fail('找不到 <main class="page">；这不是模板生成的文件')
     else:
         r.fail(f"发现 {len(pages)} 个 main.page；只应保留一个")
 
-    # 2. 工具栏按钮
-    missing = [i for i in REQUIRED_IDS if f'id="{i}"' not in text]
+    template_id = detect_template(dom, pages)
+    if template_id in KNOWN_TEMPLATES:
+        r.ok(f"模板标识：{template_id}")
+    else:
+        r.warn(f"未识别的模板标识：{template_id}；按默认规则检查")
+
+    # 2. 工具栏控件
+    ids_present = {n.attrs["id"] for n in dom.all_nodes if "id" in n.attrs}
+    missing = [i for i in REQUIRED_IDS if i not in ids_present]
     if missing:
         r.fail("缺少工具栏控件：" + "、".join(missing))
     else:
         r.ok("工具栏控件齐全")
 
-    color_buttons = re.findall(r'data-color="(ink|blue)"', text)
-    if {"ink", "blue"}.issubset(set(color_buttons)):
+    color_buttons = {
+        n.attrs.get("data-color")
+        for n in dom.all_nodes
+        if n.attrs.get("data-color") in ("ink", "blue")
+    }
+    if {"ink", "blue"}.issubset(color_buttons):
         r.ok("黑/蓝改色按钮存在")
     else:
         r.warn("没有同时找到黑/蓝改色按钮；模板可能被改动")
 
     # 3. A4 与打印隐藏工具栏
-    page_rule = re.search(r"@page\s*\{[^}]*size\s*:\s*A4", text, re.I | re.S)
-    if page_rule:
+    all_css = "\n".join(dom.styles)
+    clean_css = re.sub(r"/\*.*?\*/", "", all_css, flags=re.S)
+    if re.search(r"@page\s*\{[^}]*size\s*:\s*A4", clean_css, re.I | re.S):
         r.ok("存在 @page A4")
     else:
         r.fail("找不到 @page { size: A4 }；打印尺寸会不对")
 
-    print_blocks = re.findall(r"@media\s+print\s*\{(.*?)\n\}", text, re.S)
-    if not print_blocks:
-        print_blocks = re.findall(r"@media\s+print\s*\{(.*)", text, re.S)
-    print_css = "\n".join(print_blocks)
-    if re.search(r"\.bar\s*\{[^}]*display\s*:\s*none", print_css):
+    print_css = "\n".join(extract_media_blocks(all_css, "print"))
+    if re.search(r"\.bar\s*\{[^}]*display\s*:\s*none", print_css, re.I | re.S):
         r.ok("打印时隐藏工具栏")
     else:
         r.fail("打印 CSS 没有隐藏 .bar；PDF 会带工具栏")
 
     # 4. 可编辑块
-    editable = len(re.findall(r'contenteditable="true"', text))
-    edit_class = len(re.findall(r"class=\"[^\"]*\bedit\b", text))
+    editable = sum(1 for n in dom.all_nodes if n.attrs.get("contenteditable") == "true")
+    edit_class = sum(1 for n in dom.all_nodes if "edit" in n.classes)
     if editable >= 5 and edit_class >= 5:
         r.ok(f"可编辑块 {editable} 个")
     else:
         r.fail(f"可编辑块过少（contenteditable={editable}, .edit={edit_class}）；模板可能被改坏")
 
     # 5. 外部依赖
-    if re.search(r"<script\b[^>]*\bsrc\s*=", text):
-        r.fail("存在外部 <script src>；模板应为内联脚本，交付物不应依赖外部脚本")
+    ext_scripts = [n for n in dom.all_nodes if n.tag == "script" and "src" in n.attrs]
+    ext_links = [
+        n
+        for n in dom.all_nodes
+        if n.tag == "link" and "stylesheet" in (n.attrs.get("rel") or "").lower()
+    ]
+    if ext_scripts or ext_links:
+        r.fail("存在外部 <script src> 或外部样式表；交付物应为自包含单文件")
     else:
-        r.ok("没有外部脚本依赖")
+        r.ok("没有外部脚本或样式依赖")
 
-    # 6. 内联字号/字体（会破坏设计规范）
-    inline_bad = re.findall(
-        r"style=\"[^\"]*(?:font-size|font-family|line-height|letter-spacing|margin|padding)[^\"]*\"",
-        text,
-        re.I,
-    )
+    # 6. 内联字号/字体/颜色/加粗等样式
+    inline_bad = [
+        n
+        for n in dom.all_nodes
+        if "style" in n.attrs and FORBIDDEN_INLINE_CSS.search(n.attrs["style"])
+    ]
     if inline_bad:
-        r.warn(f"发现 {len(inline_bad)} 处内联字号/字体/间距样式；设计规范要求用模板样式")
+        r.warn(f"发现 {len(inline_bad)} 处内联字号/字体/间距/颜色样式；设计规范要求用模板类或工具栏")
     else:
-        r.ok("没有内联字号/字体/间距")
+        r.ok("没有禁用内联样式")
 
     # 7. 旧式列表
-    if re.search(r"<ul\b|<li\b", text):
+    if any(n.tag in ("ul", "li") for n in dom.all_nodes):
         r.warn("发现 <ul>/<li>；模板用 .story p 做条目，换标签可能破坏横杠/缩进")
     else:
         r.ok("条目使用模板的 .story p 结构")
 
-    # 8. 板块
-    sections = re.findall(
-        r'<h2\b[^>]*class="[^"]*sec-h[^"]*"[^>]*>(.*?)</h2>', text, re.S
-    )
-    sections = [re.sub(r"<[^>]+>", "", s).strip() for s in sections]
-    if "个人总结" in sections:
+    # 8. 板块提取（支持 section 多类名与双栏布局）
+    root_scope = pages[0] if pages else dom.root
+    sec_nodes = root_scope.find_all("section", "sec")
+    section_blocks: List[Tuple[str, Node]] = []
+    for sec in sec_nodes:
+        h2 = sec.find_first("h2", "sec-h")
+        if h2 is not None:
+            section_blocks.append((h2.full_text().strip(), sec))
+    section_names = [name for name, _ in section_blocks]
+
+    if "个人总结" in section_names:
         r.ok("包含个人总结")
     else:
         r.warn("缺少“个人总结”；本版要求任何情况都写（2–3 行）")
-    if "工作经历" in sections:
+
+    if "工作经历" in section_names:
         r.ok("包含工作经历")
-    elif any(s in sections for s in ("实习经历", "个人项目", "项目经历", "校园经历", "志愿经历")):
+    elif any(s in section_names for s in ("实习经历", "个人项目", "关键项目", "项目经历", "校园经历", "志愿经历")):
         r.warn("没有“工作经历”板块；学生/应届结构可以，确认用户确实没有正式工作")
     else:
-        r.fail("缺少“工作经历/实习经历/个人项目/项目经历/校园经历”板块")
+        r.fail("缺少“工作经历/实习经历/个人项目/关键项目/项目经历/校园经历”板块")
 
-    # 项目板块：只有同时存在工作经历时，才提醒确认是否真的要拆；学生简历以项目为主是正常的
-    if "项目经历" in sections and "工作经历" in sections:
-        r.warn("同时有“工作经历”和“项目经历”；默认工作里的项目写在对应工作里，确认用户要求拆分后再保留")
-    if sections:
-        r.ok("板块：" + " / ".join(sections))
+    if any(s in section_names for s in ("关键项目", "项目经历")) and "工作经历" in section_names:
+        r.ok("已拆分为“工作经历 + 关键项目/项目经历”双模块（注意核对两处无重复）")
 
-    # 8a. 实习、个人项目必须单列：工作经历里出现对应标记，说明被并进了正式工作
-    section_blocks = []
-    for m in re.finditer(r'<section class="sec">(.*?)</section>', text, re.S):
-        h2m = re.search(
-            r'<h2\b[^>]*class="[^"]*sec-h[^"]*"[^>]*>(.*?)</h2>', m.group(1), re.S
-        )
-        if h2m:
-            section_blocks.append(
-                (re.sub(r"<[^>]+>", "", h2m.group(1)).strip(), m.group(1))
-            )
-    section_names = [name for name, _ in section_blocks]
-    work_heads = []
-    for name, block in section_blocks:
+    if section_names:
+        r.ok("板块：" + " / ".join(section_names))
+
+    # 8a. 实习、个人项目必须单列
+    intern_heads: List[str] = []
+    personal_heads: List[str] = []
+    for name, sec in section_blocks:
         if name != "工作经历":
             continue
-        for hm in re.finditer(r'<div class="head">(.*?)</div>', block, re.S):
-            work_heads.append(re.sub(r"<[^>]+>", "", hm.group(1)).strip())
-    intern_heads = [h for h in work_heads if "实习" in h]
-    personal_heads = [h for h in work_heads if "个人项目" in h]
+        for entry in sec.find_all("article"):
+            head = entry.find_first("div", "head")
+            if head is None:
+                continue
+            head_text = head.full_text().strip()
+            role_node = head.find_first("span", "role")
+            role_text = role_node.full_text().strip() if role_node else head_text
+            if INTERN_ROLE_RE.search(role_text):
+                intern_heads.append(head_text)
+            if PERSONAL_PROJECT_RE.search(head_text):
+                personal_heads.append(head_text)
+
     if intern_heads:
         r.fail(
             "工作经历里出现实习职位（"
@@ -209,6 +400,7 @@ def check(path: Path, strict: bool = False) -> Result:
         )
     elif "实习经历" in section_names:
         r.ok("包含“实习经历”单列板块")
+
     if personal_heads:
         r.fail(
             "工作经历里出现个人项目（"
@@ -217,86 +409,104 @@ def check(path: Path, strict: bool = False) -> Result:
         )
     elif "个人项目" in section_names:
         r.ok("包含“个人项目”单列板块")
-    if "工作经历" in section_names and "实习经历" in section_names:
-        if section_names.index("实习经历") < section_names.index("工作经历"):
-            r.warn("“实习经历”排在工作经历之前；默认应放在工作经历之后、教育经历之前")
-    if "工作经历" in section_names and "个人项目" in section_names:
-        if section_names.index("个人项目") < section_names.index("工作经历"):
-            r.warn("“个人项目”排在工作经历之前；默认应放在工作经历之后")
 
-    # 8b. 加粗预算：只统计正文/总结里“含加粗的要点”，结构标签和小节标题不算
-    bold_sections = {"个人总结", "工作经历", "项目经历", "实习经历", "个人项目"}
-    bold_points = []
-    for sec_block in re.findall(r'<section class="sec">(.*?)</section>', text, re.S):
-        h2m = re.search(r'<h2\b[^>]*class="[^"]*sec-h[^"]*"[^>]*>(.*?)</h2>', sec_block, re.S)
-        if not h2m:
+    # 顺序检查：在双栏模式下只检查主栏内的板块顺序
+    if template_id == "business-blue":
+        order_secs = [ch for ch in root_scope.children if ch.tag == "section" and "sec" in ch.classes]
+    else:
+        order_secs = root_scope.find_all("section", "sec")
+    order_names = [
+        s.find_first("h2", "sec-h").full_text().strip()
+        for s in order_secs
+        if s.find_first("h2", "sec-h") is not None
+    ]
+    if "工作经历" in order_names and "实习经历" in order_names:
+        if order_names.index("实习经历") < order_names.index("工作经历"):
+            r.warn("“实习经历”排在工作经历之前；应放在工作经历之后、教育经历之前")
+    if "工作经历" in order_names and "个人项目" in order_names:
+        if order_names.index("个人项目") < order_names.index("工作经历"):
+            r.warn("“个人项目”排在工作经历之前；应放在工作经历之后")
+
+    # 8b. 加粗预算（统计 <b> / <strong> / font-weight，不含 .plain 结构标签）
+    bold_sections = {"个人总结", "工作经历", "关键项目", "项目经历", "实习经历", "个人项目"}
+    bold_points: List[str] = []
+    for name, sec in section_blocks:
+        if name not in bold_sections:
             continue
-        h2 = re.sub(r"<[^>]+>", "", h2m.group(1)).strip()
-        if h2 not in bold_sections:
-            continue
-        for pm in re.finditer(r'<p\b([^>]*)>(.*?)</p>', sec_block, re.S):
-            attrs, inner = pm.groups()
-            if re.search(r'class="[^"]*\bplain\b', attrs):
-                continue  # 分组标签不计
-            if re.search(r'<b\b|font-weight\s*:\s*(?:bold|[6-9]00)', inner, re.I):
-                bold_points.append(re.sub(r"<[^>]+>", "", inner).strip()[:40])
+        for story in sec.find_all("div", "story"):
+            for p in story.children:
+                if p.tag != "p" or "plain" in p.classes:
+                    continue
+                if has_bold_marker(p):
+                    bold_points.append(p.full_text().strip()[:40])
     if len(bold_points) > BOLD_LIMIT:
         r.gate(f"含加粗的要点 {len(bold_points)} 条，超过 {BOLD_LIMIT} 条上限；只保留最重要的业务成果/JD 强相关内容")
     else:
         r.ok(f"含加粗的要点 {len(bold_points)} 条（上限 {BOLD_LIMIT}）")
 
-    # 8c. 空的业务背景行：不打印内容，但会多一道空行
-    empty_ctx = re.findall(
-        r'<p\b[^>]*class="[^"]*\bctx\b[^"]*"[^>]*>\s*(?:<br\s*/?>)?\s*</p>', text
-    )
+    # 8c. 空的业务背景/技术栈行
+    empty_ctx = [
+        p
+        for p in root_scope.find_all("p", "ctx")
+        if not p.full_text().strip()
+    ]
     if empty_ctx:
         r.warn(
-            f"发现 {len(empty_ctx)} 处空的业务背景行（.ctx）；"
-            "没有内容就删掉整个 <p>，不要留 <br> 占位"
+            f"发现 {len(empty_ctx)} 处空的 .ctx 行；没有内容就删掉整个 <p>，不要留 <br> 占位"
         )
     else:
-        r.ok("没有空的业务背景行")
+        r.ok("没有空的 .ctx 行")
 
-    # 9. 每段条目数量（粗查）
-    for m in re.finditer(r"<article\b[^>]*>(.*?)</article>", text, re.S):
-        block = m.group(1)
-        org = re.search(r'class="[^"]*\borg\b[^"]*"[^>]*>(.*?)</span>', block, re.S)
-        label = re.sub(r"<[^>]+>", "", org.group(1)).strip() if org else "未命名条目"
-        paras = len(re.findall(r"<p\b", block))
-        plain_paras = len(re.findall(r'<p\b[^>]*class="[^"]*\bplain\b', block))
-        ctx_paras = len(re.findall(r'<p\b[^>]*class="[^"]*\bctx\b', block))
-        bullets = paras - plain_paras - ctx_paras
+    # 9. 每段条目数量 & 9b. 早期公司不超过 3 条
+    for entry in root_scope.find_all("article"):
+        org = entry.find_first("span", "org")
+        label = org.full_text().strip() if org else "未命名条目"
+        bullets = 0
+        for story in entry.find_all("div", "story"):
+            bullets += sum(1 for p in story.children if p.tag == "p" and "plain" not in p.classes)
         if bullets > 7:
             r.warn(f"“{label}”有 {bullets} 条要点，可能一段经历写得太满；考虑合并/删减")
 
-    # 9b. 早期公司一家不超过 3 条：按结束时间取最近两段，其余视为早期
-    work_entries = []
-    for sec_block in re.findall(r'<section class="sec">(.*?)</section>', text, re.S):
-        h2m = re.search(r'<h2\b[^>]*class="[^"]*sec-h[^"]*"[^>]*>(.*?)</h2>', sec_block, re.S)
-        if not h2m or re.sub(r"<[^>]+>", "", h2m.group(1)).strip() != "工作经历":
+    work_entries: List[Tuple[int, str, int]] = []
+    bad_dates: List[str] = []
+    for name, sec in section_blocks:
+        if name != "工作经历":
             continue
-        for am in re.finditer(r'<article\b[^>]*>(.*?)</article>', sec_block, re.S):
-            block = am.group(1)
-            when_m = re.search(r'<span\b[^>]*class="[^"]*\bwhen\b[^"]*"[^>]*>(.*?)</span>', block, re.S)
-            org_m = re.search(r'<span\b[^>]*class="[^"]*\borg\b[^"]*"[^>]*>(.*?)</span>', block, re.S)
-            if not when_m:
+        for entry in sec.find_all("article"):
+            when_node = entry.find_first("span", "when")
+            org_node = entry.find_first("span", "org")
+            if when_node is None:
                 continue
-            when = re.sub(r"<[^>]+>", "", when_m.group(1)).strip()
-            label = re.sub(r"<[^>]+>", "", org_m.group(1)).strip() if org_m else "未命名"
-            dates = re.findall(r"(\d{4})\.(\d{2})", when)
+            when = when_node.full_text().strip()
+            label = org_node.full_text().strip() if org_node else "未命名"
+
+            std_dates = re.findall(r"(\d{4})\.(\d{2})", when)
+            flex_dates = re.findall(r"(\d{4})[./-](\d{1,2})", when)
             if "至今" in when:
                 end_key = 999912
-            elif dates:
-                y, mth = dates[-1]
+                if flex_dates and not std_dates:
+                    bad_dates.append(f"{label}({when})")
+            elif std_dates:
+                y, mth = std_dates[-1]
                 end_key = int(y) * 100 + int(mth)
+            elif flex_dates:
+                y, mth = flex_dates[-1]
+                end_key = int(y) * 100 + int(mth)
+                bad_dates.append(f"{label}({when})")
             else:
+                bad_dates.append(f"{label}({when})")
                 continue
-            paras = len(re.findall(r"<p\b", block))
-            plain_paras = len(re.findall(r'<p\b[^>]*class="[^"]*\bplain\b', block))
-            ctx_paras = len(re.findall(r'<p\b[^>]*class="[^"]*\bctx\b', block))
-            work_entries.append((end_key, label, paras - plain_paras - ctx_paras))
+
+            bullets = 0
+            for story in entry.find_all("div", "story"):
+                bullets += sum(1 for p in story.children if p.tag == "p" and "plain" not in p.classes)
+            work_entries.append((end_key, label, bullets))
+
+    if bad_dates:
+        r.warn("日期格式建议使用 YYYY.MM（如 2024.09 – 至今）：" + "、".join(bad_dates[:3]))
+
     work_entries.sort(reverse=True)
-    for end_key, label, bullets in work_entries[2:]:
+    for _, label, bullets in work_entries[2:]:
         if bullets > 3:
             r.gate(f"“{label}”是早期经历，有 {bullets} 条要点；早期公司一家不超过 3 条，只留核心")
 
@@ -311,31 +521,29 @@ def check(path: Path, strict: bool = False) -> Result:
         r.ok("没有模板示例残留")
 
     # 11. 照片
-    photo = re.search(r'<img\b[^>]*class="[^"]*\bphoto\b[^"]*"[^>]*>', text)
-    if photo:
-        src = re.search(r'src="([^"]+)"', photo.group(0))
-        if src:
-            val = src.group(1)
-            if val.startswith("data:"):
-                r.ok("照片为内嵌图片")
-            elif val.startswith(("/", "file:", "~")) or re.match(r"^[A-Za-z]:[\\/]", val):
-                r.fail("照片使用了绝对路径/file URL；HTML 移动或发给别人会缺图，请用 assets/photo.jpg 或 base64")
-            elif val.startswith("assets/"):
-                photo_path = path.parent / val
-                if photo_path.exists():
-                    r.ok("照片文件存在")
-                else:
-                    r.ok(f"没有照片文件（{val}），页面会自动隐藏头像")
-            else:
-                r.warn("照片使用自定义相对路径，请人工确认可访问")
-        else:
+    photo = root_scope.find_first("img", "photo")
+    if photo is not None:
+        val = photo.attrs.get("src", "")
+        if not val:
             r.ok("照片没有 src，页面会隐藏头像")
+        elif val.startswith("data:"):
+            r.ok("照片为内嵌图片")
+        elif val.startswith(("/", "file:", "~")) or re.match(r"^[A-Za-z]:[\\/]", val):
+            r.fail("照片使用了绝对路径/file URL；HTML 移动或发给别人会缺图，请用 assets/photo.jpg 或 base64")
+        elif val.startswith("assets/"):
+            photo_path = path.parent / val
+            if photo_path.exists():
+                r.ok("照片文件存在")
+            else:
+                r.ok(f"没有照片文件（{val}），页面会自动隐藏头像")
+        else:
+            r.warn("照片使用自定义相对路径，请人工确认可访问")
     else:
         r.ok("没有照片，成品为无头像简历")
 
     # 12. 标题
-    title = re.search(r"<title>(.*?)</title>", text, re.S)
-    if title and "简历模板" in title.group(1):
+    title_node = dom.root.find_first("title")
+    if title_node is not None and "简历模板" in title_node.full_text():
         r.gate("页面标题仍是“简历模板”；改成用户姓名/公司")
     else:
         r.ok("页面标题已替换")
