@@ -36,7 +36,7 @@ description: 从经历库到高竞争力可投递中文简历的完整工作流�
 
 ### 阶段 1：盘点、低估诊断与深挖
 - **必读上下文**：[references/workspace.md](references/workspace.md) + [references/deep-dive.md](references/deep-dive.md) + [references/elevation.md](references/elevation.md)（本阶段使用第一节低估诊断）
-- **按需上下文**：用户记不清细节、需要行业标准路径帮回忆 → 读 [references/structured-inference.md](references/structured-inference.md)
+- **按需上下文**：用户记不清细节、**或提供的信息过于笼统且与成熟工种路径/方法论存在明显差距** → 读 [references/structured-inference.md](references/structured-inference.md)（主动给出基于方法论的可选/可改建议草稿，降低用户思考成本）
 - **核心要求**：
   1. 提取全部已有材料，先建或清理纯事实 `经历库.md` 与 `简历偏好.md`；写完或清理完跑 `python3 <skill目录>/scripts/lint_bank.py 经历库.md`。
   2. 全量扫描后优先挖价值最高的 2 段；**若最近两段任期短或亮点薄，自动顺延往前深挖第 3/4 段主经历**。经历只标 4 种状态：`待补充` / `初步整理` / `已核实` / `暂缓（原因）`。
