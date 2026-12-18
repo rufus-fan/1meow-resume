@@ -47,7 +47,14 @@ def make_clean_resume(template_name: str) -> str:
 class CheckResumeTests(unittest.TestCase):
     def test_all_clean_templates_pass_strict(self):
         with tempfile.TemporaryDirectory() as td:
-            for tpl in ("classic-single", "two-column-pro", "tech-minimal"):
+            for tpl in (
+                "classic-single",
+                "apple-clean",
+                "business-blue",
+                "swiss-grid",
+                "ribbon-blue",
+                "mono-terminal",
+            ):
                 p = Path(td) / f"{tpl}.html"
                 p.write_text(make_clean_resume(tpl), encoding="utf-8")
                 res = check_resume.check(p, strict=True)
@@ -130,11 +137,10 @@ class LintBankTests(unittest.TestCase):
 
 - 主导统一品牌视觉风格与 A4 打印表单导出功能。
 - 在大促中突出解决订单超时问题，根据用户偏好推荐商品。
-- 实际参与与可胜任定位：作为项目负责人统筹产研团队落地，并收拢团队协同成果（模型推导-可胜任）。
-- 可拔高切入点与面试防线要点：强调跨部门推动与灰度试点决策。
+- 真实参与边界：独立负责规则设计与跨部门排期验收，累计覆盖 500+ 门店。
 """
         hits = lint_bank.lint_text(bank)
-        self.assertEqual(hits, [], f"合理事实与可胜任拔高锚点不应误报: {hits}")
+        self.assertEqual(hits, [], f"合理纯事实不应误报: {hits}")
 
     def test_dirty_bank_catches_prefs_jd_inference_and_bad_status(self):
         bank = """# 经历库 · 张明
@@ -151,13 +157,14 @@ class LintBankTests(unittest.TestCase):
 - 用户希望字号大一点，控制在一页纸。
 - 这份 JD 要求高并发经验。
 - 1. 【你的动作】做了分层（置信度：中）
+- 实际参与与可胜任定位：作为项目负责人落地（模型推导-可胜任）。
 """
         hits = lint_bank.lint_text(bank)
         categories = {h[1] for h in hits}
         self.assertIn("经历状态不规范", categories)
         self.assertIn("版式/呈现要求", categories)
         self.assertIn("JD/岗位分析", categories)
-        self.assertIn("未整理对话草稿混入", categories)
+        self.assertIn("模型推导/拔高策略混入", categories)
 
 
 if __name__ == "__main__":
