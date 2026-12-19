@@ -29,7 +29,7 @@ import sys
 from pathlib import Path
 from typing import Dict, List, Tuple
 
-VERSION = "2.1"
+VERSION = "2.2"
 
 # (category, pattern, advice, target, severity)
 RULES: List[Tuple[str, re.Pattern, str, str, str]] = [
@@ -119,6 +119,12 @@ OBJECTIVE_CONSTRAINT_RE = re.compile(r"不便披露|未核对|待核实|涉密|�
 EXPLICIT_DISPLAY_RULE_RE = re.compile(
     r"不点名|简历中|简历里|展示口径|对外口径|写作口径|呈现口径|展示时|投递时|对外统称"
 )
+HEADCOUNT_RE = re.compile(
+    r"(?:约\s*)?(\d+)\s*(?:名|位|个)?(?:人|产品|设计|研发|开发|测试|运营|销售|后端|前端|算法|PM|QA|RD|UE|UI)"
+)
+PROJECT_BOUNDARY_RE = re.compile(r"(?:真实参与边界|参与边界|项目分工)\s*[：:]")
+TEAM_SCOPE_RE = re.compile(r"(?:团队与管辖盘子|团队规模|团队配置|汇报与团队)\s*[：:]")
+PROJECT_HEADCOUNT_CONFIRMED_RE = re.compile(r"项目实参已确认|项目级已确认|经确认该项目")
 
 
 def lint_text_detailed(text: str) -> List[Dict[str, object]]:
@@ -126,6 +132,9 @@ def lint_text_detailed(text: str) -> List[Dict[str, object]]:
     findings: List[Dict[str, object]] = []
     in_code_block = False
     in_list_table = False
+    in_company_basic = False
+    in_company_project = False
+    company_team_headcounts: set = set()
 
     for i, line in enumerate(lines, 1):
         stripped = line.strip()
@@ -137,6 +146,21 @@ def lint_text_detailed(text: str) -> List[Dict[str, object]]:
 
         if stripped.startswith("## "):
             in_list_table = stripped == "## 经历清单"
+            in_company_basic = False
+            in_company_project = False
+            company_team_headcounts = set()
+        elif stripped.startswith("### "):
+            in_company_basic = False
+            in_company_project = False
+            company_team_headcounts = set()
+        elif stripped.startswith("#### "):
+            heading = stripped[5:].strip()
+            in_company_basic = "基本信息" in heading
+            in_company_project = any(k in heading for k in ("工作流", "项目", "战役", "模块"))
+
+        if in_company_basic and TEAM_SCOPE_RE.search(stripped):
+            for m in HEADCOUNT_RE.finditer(stripped):
+                company_team_headcounts.add(m.group(1))
 
         if (
             in_list_table
@@ -168,6 +192,7 @@ def lint_text_detailed(text: str) -> List[Dict[str, object]]:
         if any(stripped.startswith(p) for p in IGNORE_PREFIXES):
             continue
 
+        matched_rule = False
         for name, pattern, advice, target, severity in RULES:
             if not pattern.search(stripped):
                 continue
@@ -187,7 +212,33 @@ def lint_text_detailed(text: str) -> List[Dict[str, object]]:
                     "advice": advice,
                 }
             )
+            matched_rule = True
             break
+
+        if (
+            not matched_rule
+            and in_company_project
+            and company_team_headcounts
+            and PROJECT_BOUNDARY_RE.search(stripped)
+            and not PROJECT_HEADCOUNT_CONFIRMED_RE.search(stripped)
+        ):
+            project_counts = {m.group(1) for m in HEADCOUNT_RE.finditer(stripped)}
+            overlap = sorted(project_counts & company_team_headcounts, key=int)
+            if overlap:
+                counts_desc = "/".join(f"{c}人" for c in overlap)
+                findings.append(
+                    {
+                        "line": i,
+                        "severity": "notice",
+                        "category": "项目人数来源核对提示",
+                        "target": "经历库.md（核对项目真实参与人数来源）",
+                        "excerpt": stripped,
+                        "advice": (
+                            f"具体项目的“真实参与边界”出现与同公司“团队与管辖盘子”相同的具体人数配置（{counts_desc}），"
+                            "请核对是否有该项目级明确确认，严禁将公司/部门团队规模直接外推复制到具体项目"
+                        ),
+                    }
+                )
 
     return findings
 

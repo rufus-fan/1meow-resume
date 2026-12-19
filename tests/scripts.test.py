@@ -365,6 +365,67 @@ class LintBankTests(unittest.TestCase):
         detailed = lint_bank.lint_text_detailed(clean_bank)
         self.assertEqual(detailed, [], f"合法客观缺口/记忆状态不应误报: {detailed}")
 
+    def test_project_headcount_copied_from_team_emits_notice(self):
+        bank = """# 经历库 · 匿名测试
+
+## 经历清单
+
+| 经历 | 关系类型 | 职位 | 时间 | 状态 | 默认深挖 |
+| --- | --- | --- | --- | --- | --- |
+| 某企业软件公司 | 正式雇佣 | 产品经理 | 2022.07 – 2024.02 | 已核实 | 是 |
+
+## 经历详情
+
+### 某企业软件公司
+
+#### 基本信息
+- 团队与管辖盘子：产品设计组 5 人（3 产品 + 2 设计），协作研发约 20 人。
+
+#### 工作流 / 项目 A
+- 真实参与边界：负责模块方案设计与验收，与设计（2人）、研发（约20人协作团队）协同落地。
+
+#### 工作流 / 项目 B
+- 真实参与边界：独立主导方案并与 4 人专项小组协作完成上线。
+"""
+        detailed = lint_bank.lint_text_detailed(bank)
+        self.assertEqual(len(detailed), 1, detailed)
+        self.assertEqual(detailed[0]["severity"], "notice")
+        self.assertEqual(detailed[0]["category"], "项目人数来源核对提示")
+        self.assertIn("2人/20人", str(detailed[0]["advice"]))
+
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "team_copy.md"
+            p.write_text(bank, encoding="utf-8")
+            proc_strict = subprocess.run(
+                [sys.executable, str(ROOT / "scripts" / "lint_bank.py"), "--strict", str(p)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc_strict.returncode, 1, proc_strict.stdout + proc_strict.stderr)
+
+    def test_project_boundary_without_copied_team_headcount_clean(self):
+        bank = """# 经历库 · 匿名测试
+
+## 经历清单
+
+| 经历 | 关系类型 | 职位 | 时间 | 状态 | 默认深挖 |
+| --- | --- | --- | --- | --- | --- |
+| 某企业软件公司 | 正式雇佣 | 产品经理 | 2022.07 – 2024.02 | 已核实 | 是 |
+
+## 经历详情
+
+### 某企业软件公司
+
+#### 基本信息
+- 团队与管辖盘子：产品设计组 5 人（3 产品 + 2 设计），协作研发约 20 人。
+
+#### 工作流 / 项目 A
+- 真实参与边界：负责模块方案设计、验收及销售协同推进（未单独确认具体投入人数）。
+"""
+        detailed = lint_bank.lint_text_detailed(bank)
+        self.assertEqual(detailed, [], f"未复制团队人数不应误报: {detailed}")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
