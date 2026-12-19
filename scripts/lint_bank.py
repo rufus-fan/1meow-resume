@@ -17,7 +17,8 @@
 
 说明：
 - 确定错误（error）：状态不规范、版式偏好、JD 分析、未确认推导、简历成句；默认返回退出码 1。
-- 强提示（notice）：疑似展示/脱敏偏好（如“系统不点名具体产品”）；默认输出定位提示并返回 0，
+- 强提示（notice）：疑似展示/脱敏偏好（如“系统不点名具体产品”）、项目人数与部门人数同值核对、
+  以及实验同句出现“正向”与“全量”未标来源核对提醒；默认输出定位提示并返回 0，
   加 --strict 时返回 1，以兼容历史经历库。
 - “简历写法”“简历写：”是来源标记，带“未核对”“不便披露”的客观限制及“主导/负责”等事实词不误报。
 """
@@ -29,7 +30,7 @@ import sys
 from pathlib import Path
 from typing import Dict, List, Tuple
 
-VERSION = "2.2"
+VERSION = "2.3"
 
 # (category, pattern, advice, target, severity)
 RULES: List[Tuple[str, re.Pattern, str, str, str]] = [
@@ -125,6 +126,15 @@ HEADCOUNT_RE = re.compile(
 PROJECT_BOUNDARY_RE = re.compile(r"(?:真实参与边界|参与边界|项目分工)\s*[：:]")
 TEAM_SCOPE_RE = re.compile(r"(?:团队与管辖盘子|团队规模|团队配置|汇报与团队)\s*[：:]")
 PROJECT_HEADCOUNT_CONFIRMED_RE = re.compile(r"项目实参已确认|项目级已确认|经确认该项目")
+SENTENCE_SPLIT_RE = re.compile(r"[。！？；]")
+EXPERIMENT_POSITIVE_RE = re.compile(r"正向")
+EXPERIMENT_ROLLOUT_RE = re.compile(
+    r"(?<![未不非否无])(?<!是否)(?<!没有)(?<!尚未)(?<!并未)全量"
+    r"(?!未知|待补充|待核|状态待核|状态未知|免费|付费|老客|新客|活跃|用户|门店|客户|大盘|数据|样本)"
+)
+EXPERIMENT_ROLLOUT_VERIFIED_RE = re.compile(
+    r"逐组核对|逐组核实|逐组确认|逐项核对|逐项核实|全量已核|上线状态已核|原话确认全量|来源核对|来源已核"
+)
 
 
 def lint_text_detailed(text: str) -> List[Dict[str, object]]:
@@ -215,6 +225,7 @@ def lint_text_detailed(text: str) -> List[Dict[str, object]]:
             matched_rule = True
             break
 
+        emitted_project_notice = False
         if (
             not matched_rule
             and in_company_project
@@ -239,6 +250,30 @@ def lint_text_detailed(text: str) -> List[Dict[str, object]]:
                         ),
                     }
                 )
+                emitted_project_notice = True
+
+        if not matched_rule and not emitted_project_notice and not in_list_table:
+            for sentence in SENTENCE_SPLIT_RE.split(stripped):
+                if (
+                    EXPERIMENT_POSITIVE_RE.search(sentence)
+                    and EXPERIMENT_ROLLOUT_RE.search(sentence)
+                    and not EXPERIMENT_ROLLOUT_VERIFIED_RE.search(sentence)
+                ):
+                    findings.append(
+                        {
+                            "line": i,
+                            "severity": "notice",
+                            "category": "实验正向与全量核对提示",
+                            "target": "经历库.md（逐组核对实验结果方向与是否全量上线）",
+                            "excerpt": stripped,
+                            "advice": (
+                                "同一句同时出现“正向”与“全量”且未标明来源核对，请人工逐组核对原话是否每组均已真正全量上线；"
+                                "仅确认结果方向正向的组严禁自动外推为已全量，未确认上线状态请留空或标“待补充”，"
+                                "已逐组核实全量时可注明“逐组核对/来源核对/全量已核”"
+                            ),
+                        }
+                    )
+                    break
 
     return findings
 
@@ -328,7 +363,7 @@ def main() -> int:
         print("“简历写法/简历写：”是来源标记，可以被保留。")
     elif notices:
         if strict:
-            print("严格模式未通过：请将展示偏好移至 简历偏好.md 后复查。")
+            print("严格模式未通过：请处理上述强提示（展示偏好移至 简历偏好.md，人数或实验全量逐项核对）后复查。")
         else:
             print("无确定错误；以上强提示请人工确认归属（加 --strict 可拦截提示项）。")
     else:

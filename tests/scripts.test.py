@@ -426,6 +426,70 @@ class LintBankTests(unittest.TestCase):
         detailed = lint_bank.lint_text_detailed(bank)
         self.assertEqual(detailed, [], f"未复制团队人数不应误报: {detailed}")
 
+    def test_experiment_positive_and_rollout_unverified_emits_notice(self):
+        bank = """# 经历库 · 匿名测试
+
+## 经历清单
+
+| 经历 | 关系类型 | 职位 | 时间 | 状态 | 默认深挖 |
+| --- | --- | --- | --- | --- | --- |
+| 某软件公司 | 正式雇佣 | 产品经理 | 2023.01 – 至今 | 已核实 | 是 |
+
+## 经历详情
+
+### 某软件公司
+
+#### 工作流 / 项目 A
+- 结果与口径：方案 A 与方案 B 两组实验均正向并已全量上线｜来源：R6。
+"""
+        detailed = lint_bank.lint_text_detailed(bank)
+        self.assertEqual(len(detailed), 1, detailed)
+        self.assertEqual(detailed[0]["severity"], "notice")
+        self.assertEqual(detailed[0]["category"], "实验正向与全量核对提示")
+
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "exp_unverified.md"
+            p.write_text(bank, encoding="utf-8")
+
+            proc_default = subprocess.run(
+                [sys.executable, str(ROOT / "scripts" / "lint_bank.py"), str(p)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc_default.returncode, 0, proc_default.stdout + proc_default.stderr)
+            self.assertIn("实验正向与全量核对提示", proc_default.stdout)
+
+            proc_strict = subprocess.run(
+                [sys.executable, str(ROOT / "scripts" / "lint_bank.py"), "--strict", str(p)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc_strict.returncode, 1, proc_strict.stdout + proc_strict.stderr)
+
+    def test_experiment_positive_and_rollout_verified_or_separated_clean(self):
+        bank = """# 经历库 · 匿名测试
+
+## 经历清单
+
+| 经历 | 关系类型 | 职位 | 时间 | 状态 | 默认深挖 |
+| --- | --- | --- | --- | --- | --- |
+| 某软件公司 | 正式雇佣 | 产品经理 | 2023.01 – 至今 | 已核实 | 是 |
+
+## 经历详情
+
+### 某软件公司
+
+#### 工作流 / 项目 A
+- 方案 A：结果方向正向，已全量上线（来源核对：R6 原话逐组核实）。
+- 方案 B：结果方向正向，是否全量待补充；其余两组效果一般未全量。
+- 方案 C：面向全量免费用户验证，转化趋势正向，未提供绝对退订率。
+- 复盘记录：实验一验证方向正向。实验二已全量上线。
+"""
+        detailed = lint_bank.lint_text_detailed(bank)
+        self.assertEqual(detailed, [], f"合法分列/已核实验记录不应误报: {detailed}")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
