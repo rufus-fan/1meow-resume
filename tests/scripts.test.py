@@ -313,6 +313,58 @@ class LintBankTests(unittest.TestCase):
             self.assertEqual(payload["counts"]["notices"], 2)
             self.assertNotIn("某头部制造业客户", proc_json.stdout)
 
+    def test_guessed_field_and_conservative_presentation_blocked_as_errors(self):
+        dirty_bank = """# 经历库 · 匿名测试
+
+## 经历清单
+
+| 经历 | 关系类型 | 职位 | 时间 | 状态 | 默认深挖 |
+| --- | --- | --- | --- | --- | --- |
+| 某科技公司 | 正式雇佣 | 产品经理 | 2023.01 – 至今 | 已核实 | 是 |
+
+## 经历详情
+
+### 某科技公司
+- 地点：某市（推测现居某市，待确认）
+- 备注：用户明确要求按真实边界保守呈现、不拔高。
+- 实习记录：按保守边界如实呈现，仅写一两行。
+"""
+        detailed = lint_bank.lint_text_detailed(dirty_bank)
+        error_cats = {d["category"] for d in detailed if d["severity"] == "error"}
+        self.assertIn("未确认推测混入", error_cats, detailed)
+        self.assertIn("版式/呈现要求", error_cats, detailed)
+        self.assertEqual(len([d for d in detailed if d["severity"] == "error"]), 3, detailed)
+
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "dirty_guess.md"
+            p.write_text(dirty_bank, encoding="utf-8")
+            proc = subprocess.run(
+                [sys.executable, str(ROOT / "scripts" / "lint_bank.py"), str(p)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+
+    def test_objective_unknown_and_memory_gaps_not_false_positived(self):
+        clean_bank = """# 经历库 · 匿名测试
+
+## 经历清单
+
+| 经历 | 关系类型 | 职位 | 时间 | 状态 | 默认深挖 |
+| --- | --- | --- | --- | --- | --- |
+| 某科技公司 | 实习 | 增长产品实习生 | 2021.06 – 2021.09 | 初步整理 | 否 |
+
+## 经历详情
+
+### 某科技公司
+- 地点：待补充
+- 真实参与边界：未主导方案，由导师分配执行活动配置与数据跟踪；是否自写 SQL 记不清，具体产出数据记不清。
+- 客观限制：原始报表口径未核对；因保密协议不便披露客户明细。
+"""
+        detailed = lint_bank.lint_text_detailed(clean_bank)
+        self.assertEqual(detailed, [], f"合法客观缺口/记忆状态不应误报: {detailed}")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
