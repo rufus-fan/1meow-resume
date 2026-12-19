@@ -5,29 +5,38 @@
 用法：
     python3 scripts/check_resume.py 简历/张三-示例科技.html
     python3 scripts/check_resume.py --strict 简历/张三-示例科技.html
+    python3 scripts/check_resume.py --strict --json 简历/张三-示例科技.html
 
 基于标准库 html.parser 解析 DOM，检查：
 - 模板标识与 main.page 唯一性
 - 工具栏控件与黑/蓝改色按钮
 - @page A4 与打印隐藏 .bar
 - 可编辑块、无外部脚本/样式依赖、无禁用内联样式、无 <ul>/<li>
-- 板块顺序、实习/个人项目单列、<b>/<strong> 加粗预算（≤8）、空 .ctx 行
-- 早期公司要点条数（≤3）与日期格式
+- 板块顺序、空板块/乱码拦截、实习/个人项目单列、<b>/<strong> 加粗预算（≤8）、空 .ctx 行
+- 早期公司要点条数（≤3）、日期格式、窄栏行长/总结长度与大段 .keep 推页风险提示
 - 模板示例残留、照片路径与页面标题
 
 --strict 用于交付前门禁：模板示例残留、未替换标题、超加粗预算、早期公司超 3 条会直接失败；
-普通模式只提示，方便边写边查。
+普通模式只提示，方便边写边查。--json 输出不含个人正文的机读摘要，便于可追溯留档。
 
 退出码：0 = 通过（可有警告）；1 = 有必须修复的问题；2 = 用法/文件错误。
 """
 
+from datetime import datetime, timezone
 from html.parser import HTMLParser
+import json
 import re
 import sys
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
+VERSION = "2.0"
 BOLD_LIMIT = 8
+NARROW_TEMPLATES = {"business-blue"}
+NARROW_SUMMARY_CHAR_LIMIT = 160
+NARROW_ROLE_CHAR_LIMIT = 24
+LARGE_KEEP_CHAR_LIMIT = 260
+LARGE_KEEP_BULLET_LIMIT = 4
 KNOWN_TEMPLATES = {
     "classic-single",
     "apple-clean",
@@ -222,6 +231,7 @@ def has_bold_marker(p_node: Node) -> bool:
 class Result:
     def __init__(self, strict: bool) -> None:
         self.strict = strict
+        self.template_id = "unknown"
         self.fails: List[str] = []
         self.warns: List[str] = []
         self.passes: List[str] = []
@@ -272,10 +282,15 @@ def check(path: Path, strict: bool = False) -> Result:
         r.fail(f"发现 {len(pages)} 个 main.page；只应保留一个")
 
     template_id = detect_template(dom, pages)
+    r.template_id = template_id
     if template_id in KNOWN_TEMPLATES:
         r.ok(f"模板标识：{template_id}")
     else:
         r.warn(f"未识别的模板标识：{template_id}；按默认规则检查")
+
+    # 1b. 乱码替换字符检测
+    if "\ufffd" in plain:
+        r.fail("正文检测到编码乱码字符（U+FFFD）；请检查文件编码并修复")
 
     # 2. 工具栏控件
     ids_present = {n.attrs["id"] for n in dom.all_nodes if "id" in n.attrs}
@@ -373,6 +388,15 @@ def check(path: Path, strict: bool = False) -> Result:
 
     if section_names:
         r.ok("板块：" + " / ".join(section_names))
+
+    # 8-0. 空板块（孤标题）检测
+    empty_sections: List[str] = []
+    for name, sec in section_blocks:
+        body_text = sec.full_text().replace(name, "", 1).strip()
+        if not body_text:
+            empty_sections.append(name)
+    if empty_sections:
+        r.fail("发现无正文的空板块/孤标题：" + "、".join(empty_sections) + "；不需要的板块请整体删除")
 
     # 8a. 实习、个人项目必须单列
     intern_heads: List[str] = []
@@ -510,6 +534,42 @@ def check(path: Path, strict: bool = False) -> Result:
         if bullets > 3:
             r.gate(f"“{label}”是早期经历，有 {bullets} 条要点；早期公司一家不超过 3 条，只留核心")
 
+    # 9c. 窄栏模板容量风险提示（不硬卡合法自然续页）
+    if template_id in NARROW_TEMPLATES:
+        for name, sec in section_blocks:
+            if name == "个人总结":
+                summary_text = re.sub(r"\s+", "", sec.full_text().replace("个人总结", "", 1))
+                if len(summary_text) > NARROW_SUMMARY_CHAR_LIMIT:
+                    r.warn(
+                        f"双栏主栏较窄，“个人总结”约 {len(summary_text)} 字（建议控制在 2–3 行 / ≤{NARROW_SUMMARY_CHAR_LIMIT} 字），避免拉长首屏"
+                    )
+            if name == "工作经历":
+                for entry in sec.find_all("article"):
+                    role_node = entry.find_first("span", "role")
+                    if role_node is not None:
+                        role_text = role_node.full_text().strip()
+                        if len(role_text) > NARROW_ROLE_CHAR_LIMIT:
+                            r.warn(
+                                f"双栏主栏较窄，职位标题偏长（{len(role_text)} 字），打印前请核对是否出现单字悬行断字"
+                            )
+                            break
+
+    # 9d. 大段 .keep 整块避分页推页风险提示
+    large_keep_count = 0
+    for entry in root_scope.find_all("article"):
+        if "keep" not in entry.classes:
+            continue
+        entry_text = re.sub(r"\s+", "", entry.full_text())
+        bullets = 0
+        for story in entry.find_all("div", "story"):
+            bullets += sum(1 for p in story.children if p.tag == "p" and "plain" not in p.classes)
+        if len(entry_text) > LARGE_KEEP_CHAR_LIMIT or bullets > LARGE_KEEP_BULLET_LIMIT:
+            large_keep_count += 1
+    if large_keep_count:
+        r.warn(
+            f"发现 {large_keep_count} 个较长条目使用 .keep 整块避分页；跨页时可能整块推至下一页形成大块留白或末页孤尾，请在 A4 打印预览中复核"
+        )
+
     # 10. 模板示例残留
     leftovers = [p for p in PLACEHOLDERS if p in text or p in plain]
     samples = [p for p in TEMPLATE_SAMPLES if p in text or p in plain]
@@ -552,8 +612,10 @@ def check(path: Path, strict: bool = False) -> Result:
 
 
 def main() -> int:
-    args = [a for a in sys.argv[1:] if a != "--strict"]
-    strict = "--strict" in sys.argv[1:]
+    raw_args = sys.argv[1:]
+    strict = "--strict" in raw_args
+    as_json = "--json" in raw_args
+    args = [a for a in raw_args if a not in ("--strict", "--json")]
     if len(args) != 1:
         print(__doc__.strip())
         return 2
@@ -563,6 +625,33 @@ def main() -> int:
         return 2
 
     r = check(path, strict=strict)
+    exit_code = 1 if r.fails else 0
+
+    if as_json:
+        summary = {
+            "tool": "check_resume.py",
+            "version": VERSION,
+            "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "file": path.name,
+            "template": r.template_id,
+            "strict": strict,
+            "exit_code": exit_code,
+            "verification": {
+                "structure_passed": exit_code == 0,
+                "print_verified": False,
+                "semantic_verified": False,
+            },
+            "counts": {
+                "passes": len(r.passes),
+                "warns": len(r.warns),
+                "fails": len(r.fails),
+            },
+            "warns": r.warns,
+            "fails": r.fails,
+        }
+        print(json.dumps(summary, ensure_ascii=False, indent=2))
+        return exit_code
+
     print(f"简历结构检查：{path}\n")
     for msg in r.passes:
         print(f"  ✓ {msg}")
@@ -576,9 +665,10 @@ def main() -> int:
         print(f"有 {len(r.fails)} 个必须修复的问题。")
         return 1
     if r.warns:
-        print(f"通过；{len(r.warns)} 个提醒需要人工确认。交付前建议加 --strict 复查。")
+        print(f"通过（结构校验）；{len(r.warns)} 个提醒需要人工确认。交付前建议加 --strict 复查。")
     else:
-        print("通过；没有需要人工确认的提醒。")
+        print("通过（结构校验）；没有需要人工确认的提醒。")
+    print("注：本脚本仅验证 HTML 结构与门禁；A4 打印分页/孤尾及指标语义口径需另行核验。")
     return 0
 
 

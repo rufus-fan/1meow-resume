@@ -6,7 +6,9 @@
     python3 tests/scripts.test.py
 """
 
+import json
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -113,6 +115,91 @@ class CheckResumeTests(unittest.TestCase):
             res = check_resume.check(p, strict=True)
             self.assertTrue(any("月活用户提升 40%" in m for m in res.fails), res.fails)
 
+    def test_empty_section_and_garbled_text_fail(self):
+        html = make_clean_resume("classic-single")
+        html = html.replace(
+            "</main>",
+            '<section class="sec"><h2 class="sec-h">获奖经历</h2></section></main>',
+        )
+        html = html.replace("星海数据有限公司", "星海数据\ufffd有限公司")
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "broken.html"
+            p.write_text(html, encoding="utf-8")
+            res = check_resume.check(p, strict=True)
+            self.assertTrue(any("空板块" in m for m in res.fails), res.fails)
+            self.assertTrue(any("乱码" in m for m in res.fails), res.fails)
+
+    def test_business_blue_narrow_column_and_large_keep_warns(self):
+        html = make_clean_resume("business-blue")
+        long_summary = "具备十年跨区域综合管理与组织效能建设经验，" * 10
+        html = html.replace(
+            '<h2 class="sec-h">个人总结</h2>',
+            f'<h2 class="sec-h">个人总结</h2><p>{long_summary}</p>',
+        )
+        html = html.replace(
+            '<span class="role">高级产品经理</span>',
+            '<span class="role">集团综合行政与跨区域大型园区基础设施统筹运营高级负责人</span>',
+            1,
+        )
+        long_keep = (
+            '<article class="entry keep"><div class="head"><span class="org">某大型专项</span>'
+            '<span class="when">2023.01 – 2024.01</span></div>'
+            '<div class="story edit" contenteditable="true">'
+            + "".join(f"<p>专项交付细节记录与跨部门验收流程说明第 {i} 项，覆盖全国十余个区域节点协同推进并形成标准制度手册。</p>" for i in range(1, 6))
+            + "</div></article>"
+        )
+        html = html.replace(
+            "</main>",
+            f'<section class="sec"><h2 class="sec-h">关键项目</h2>{long_keep}</section></main>',
+        )
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "narrow.html"
+            p.write_text(html, encoding="utf-8")
+            res = check_resume.check(p, strict=True)
+            self.assertEqual(res.fails, [], res.fails)
+            self.assertTrue(any("个人总结" in m and "双栏主栏较窄" in m for m in res.warns), res.warns)
+            self.assertTrue(any("职位标题偏长" in m for m in res.warns), res.warns)
+            self.assertTrue(any(".keep" in m for m in res.warns), res.warns)
+
+    def test_standalone_protected_internship_passes_strict(self):
+        html = make_clean_resume("apple-clean")
+        intern_sec = (
+            '<section class="sec"><h2 class="sec-h">实习经历</h2>'
+            '<article class="entry"><div class="head"><span class="org">某头部互联网公司</span>'
+            '<span class="role">增长产品实习生</span><span class="when">2020.06 – 2020.09</span></div>'
+            '<div class="story edit" contenteditable="true">'
+            "<p>参与新人首单转化实验拆解，梳理 3 条核心漏斗归因并输出产品优化建议获采纳。</p>"
+            "</div></article></section>"
+        )
+        html = html.replace("</main>", intern_sec + "</main>")
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "intern_kept.html"
+            p.write_text(html, encoding="utf-8")
+            res = check_resume.check(p, strict=True)
+            self.assertEqual(res.fails, [], res.fails)
+            self.assertTrue(any("实习经历" in m for m in res.passes), res.passes)
+
+    def test_check_resume_json_summary_is_traceable(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "clean.html"
+            p.write_text(make_clean_resume("classic-single"), encoding="utf-8")
+            proc = subprocess.run(
+                [sys.executable, str(ROOT / "scripts" / "check_resume.py"), "--strict", "--json", str(p)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            payload = json.loads(proc.stdout)
+            self.assertEqual(payload["tool"], "check_resume.py")
+            self.assertEqual(payload["template"], "classic-single")
+            self.assertTrue(payload["strict"])
+            self.assertEqual(payload["exit_code"], 0)
+            self.assertTrue(payload["verification"]["structure_passed"])
+            self.assertFalse(payload["verification"]["print_verified"])
+            self.assertFalse(payload["verification"]["semantic_verified"])
+            self.assertIn("T", payload["timestamp"])
+
 
 class LintBankTests(unittest.TestCase):
     def test_clean_bank_with_legitimate_fact_words(self):
@@ -128,7 +215,7 @@ class LintBankTests(unittest.TestCase):
 
 | 经历 | 关系类型 | 职位 | 时间 | 状态 | 默认深挖 |
 | --- | --- | --- | --- | --- | --- |
-| 星海数据 | 正式雇佣 | 产品经理 | 2023.03 – 至今 | 已核实 | 是 |
+| 星海数据 | 正式雇佣 | 产品经理 | 2023.03 – 至今 | 已核实（按 增长产品 补过） | 是 |
 | 云杉网络 | 正式雇佣 | 产品专员 | 2020.07 – 2023.02 | 暂缓（早期/暂不相关） | 否 |
 
 ## 经历详情
@@ -138,9 +225,10 @@ class LintBankTests(unittest.TestCase):
 - 主导统一品牌视觉风格与 A4 打印表单导出功能。
 - 在大促中突出解决订单超时问题，根据用户偏好推荐商品。
 - 真实参与边界：独立负责规则设计与跨部门排期验收，累计覆盖 500+ 门店。
+- 客观限制：2023 年采购节支细项（未核对）；因保密协议不便披露具体客户名与合同额。
 """
         hits = lint_bank.lint_text(bank)
-        self.assertEqual(hits, [], f"合理纯事实不应误报: {hits}")
+        self.assertEqual(hits, [], f"合理纯事实与客观限制不应误报: {hits}")
 
     def test_dirty_bank_catches_prefs_jd_inference_and_bad_status(self):
         bank = """# 经历库 · 张明
@@ -165,6 +253,65 @@ class LintBankTests(unittest.TestCase):
         self.assertIn("版式/呈现要求", categories)
         self.assertIn("JD/岗位分析", categories)
         self.assertIn("模型推导/拔高策略混入", categories)
+
+    def test_display_preference_notice_separated_from_errors_and_json_no_pii(self):
+        bank = """# 经历库 · 匿名测试
+
+## 经历清单
+
+| 经历 | 关系类型 | 职位 | 时间 | 状态 | 默认深挖 |
+| --- | --- | --- | --- | --- | --- |
+| 某科技公司 | 正式雇佣 | 行政主管 | 2022.01 – 至今 | 已核实 | 是 |
+
+## 经历详情
+
+### 某科技公司
+- 系统不点名具体产品。
+- 展示时隐去具体客户名，对外统称某头部制造业客户。
+"""
+        detailed = lint_bank.lint_text_detailed(bank)
+        self.assertEqual(len(detailed), 2, detailed)
+        for item in detailed:
+            self.assertEqual(item["severity"], "notice")
+            self.assertEqual(item["category"], "展示偏好提示")
+            self.assertEqual(item["target"], "简历偏好.md")
+
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "bank.md"
+            p.write_text(bank, encoding="utf-8")
+
+            # 默认模式兼容旧库：仅强提示时退出码为 0，明确区分错误与提示
+            proc_default = subprocess.run(
+                [sys.executable, str(ROOT / "scripts" / "lint_bank.py"), str(p)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc_default.returncode, 0, proc_default.stdout + proc_default.stderr)
+            self.assertIn("强提示", proc_default.stdout)
+            self.assertIn("建议归属：简历偏好.md", proc_default.stdout)
+
+            # --strict 拦截强提示
+            proc_strict = subprocess.run(
+                [sys.executable, str(ROOT / "scripts" / "lint_bank.py"), "--strict", str(p)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc_strict.returncode, 1, proc_strict.stdout + proc_strict.stderr)
+
+            # --json 机读摘要不泄露原文敏感片段
+            proc_json = subprocess.run(
+                [sys.executable, str(ROOT / "scripts" / "lint_bank.py"), "--json", str(p)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc_json.returncode, 0, proc_json.stdout + proc_json.stderr)
+            payload = json.loads(proc_json.stdout)
+            self.assertEqual(payload["counts"]["errors"], 0)
+            self.assertEqual(payload["counts"]["notices"], 2)
+            self.assertNotIn("某头部制造业客户", proc_json.stdout)
 
 
 if __name__ == "__main__":
