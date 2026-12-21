@@ -30,3 +30,5 @@
 
 - 根容器：`<main class="page" data-template="swiss-grid" data-ctx-label="业务背景">`
 - 每个 `<section class="sec">` 自动启用 CSS Grid（`30mm 1fr`），`<h2 class="sec-h">` 自动落左列，其余子元素自动落右列，无需额外 wrapper。
+
+**报头排版**　同行报头字段之间只用 ` ｜ `（U+0020、U+FF5C、U+0020），行首行尾不留分隔符。电话、邮箱、网址连同标签整项移行，禁止拆域名、截断或越界。 保留[生成规范](../html-output.md)中的字段结构与自动换行脚本。

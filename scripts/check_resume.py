@@ -352,6 +352,37 @@ def detect_template(dom: DOMBuilder, pages: List[Node]) -> str:
     return "classic-single"
 
 
+def check_contacts(page: Node, css: str, html: str, result: Result) -> None:
+    contacts = page.find_all(cls="contact")
+    if len(contacts) != 1:
+        result.gate("报头应有一个联系方式区 .contact")
+        return
+    contact = contacts[0]
+    if not contact.children or any(isinstance(x, str) and x.strip() for x in contact.contents):
+        result.gate("报头字段应分组到 .contact-row")
+    for row in contact.children:
+        parts = row.children
+        if ("contact-row" not in row.classes or len(parts) % 2 != 1
+                or any(isinstance(x, str) and x for x in row.contents)
+                or (result.template_id == "business-blue" and len(parts) != 1)):
+            result.gate("报头行结构错误，商务蓝每行一项，其他行不得有悬空分隔符")
+            continue
+        for i, part in enumerate(parts):
+            value = part.full_text()
+            if i % 2:
+                if ("sep" not in part.classes or value != " ｜ " or part.children
+                        or "hidden" in part.attrs or "new-line" in part.classes):
+                    result.gate("报头同行字段之间必须为全角竖线，两侧各一个普通空格")
+            elif ("field" not in part.classes or part.attrs.get("contenteditable") != "true"
+                  or not value.strip() or re.search(r"[｜|\r\n\u200b]|\s·\s", value)
+                  or any(n.tag in {"br", "wbr", "div", "p"} for n in part.find_all())):
+                result.gate("报头每项须独立可编辑，内部不得插入断行或分隔符")
+    if (not re.search(r"\.contact-row\s+\.field[^{}]*\{[^}]*white-space\s*:\s*(?:pre|nowrap)\s*[;}]", css)
+            or "function layoutContacts(" not in html or "'.contact-row'" not in html
+            or "addEventListener('beforeprint',layoutContacts)" not in html):
+        result.gate("报头缺少整项防拆行样式或打印重排逻辑")
+
+
 def check(path: Path, strict: bool = False) -> Result:
     r = Result(strict)
     text = path.read_text(encoding="utf-8")
@@ -403,6 +434,8 @@ def check(path: Path, strict: bool = False) -> Result:
     # 3. A4 与打印隐藏工具栏
     all_css = "\n".join(dom.styles)
     clean_css = re.sub(r"/\*.*?\*/", "", all_css, flags=re.S)
+    if pages:
+        check_contacts(pages[0], clean_css, text, r)
     if re.search(r"@page\s*\{[^}]*size\s*:\s*A4", clean_css, re.I | re.S):
         r.ok("存在 @page A4")
     else:

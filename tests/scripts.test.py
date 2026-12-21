@@ -47,6 +47,24 @@ def make_clean_resume(template_name: str) -> str:
 
 
 class CheckResumeTests(unittest.TestCase):
+    def test_contact_contract(self):
+        html = make_clean_resume("classic-single")
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "resume.html"
+            for old, new in [
+                (" ｜ ", bad) for bad in (" | ", "｜", "  ｜ ", " · ", "\u00a0｜ ")
+            ] + [
+                ("@mail.test", "@mail<br>.test"),
+                ("@mail.test", "@mail<wbr>.test"),
+                ('<span class="sep"> ｜ </span>', ""),
+                ('<div class="contact-row">', '<div class="contact-row"><span class="sep"> ｜ </span>'),
+                ("white-space:pre;overflow-wrap:normal", "white-space:normal"),
+                ("function layoutContacts(", "function removed("),
+            ]:
+                with self.subTest(change=new):
+                    path.write_text(html.replace(old, new, 1), encoding="utf-8")
+                    self.assertTrue(any("报头" in msg for msg in check_resume.check(path, strict=True).fails))
+
     def test_all_clean_templates_pass_strict(self):
         with tempfile.TemporaryDirectory() as td:
             for tpl in (

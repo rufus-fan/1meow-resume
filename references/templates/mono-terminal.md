@@ -30,3 +30,5 @@
 
 - 根容器：`<main class="page" data-template="mono-terminal" data-ctx-label="技术栈与规模">`
 - 节标题 `<h2 class="sec-h">` 只需写纯中文板块名（如 `工作经历`），前面的 `01 //` 编号由 CSS `counter-increment` 自动生成，**不要手写编号**。
+
+**报头排版**　同行报头字段之间只用 ` ｜ `（U+0020、U+FF5C、U+0020），行首行尾不留分隔符。电话、邮箱、网址连同标签整项移行，禁止拆域名、截断或越界。 保留[生成规范](../html-output.md)中的字段结构与自动换行脚本。
