@@ -76,6 +76,7 @@ class CheckResumeTests(unittest.TestCase):
             '<p><b>「成本下降」</b></p>': True,
             '<p><strong>增长 25%：</strong>更新流程</p>': True,
             '<p><b>订单量 500：</b>复盘</p>': True,
+            '<p class="plain"><strong>建立交接机制并通过跨部门验收</strong></p>': True,
             '<p class="plain"><strong>按时交付</strong></p>': True,
             '<p><b>「成功上线」</b></p>': True,
             '<p class="plain"><b>成本减半</b></p>': True,
@@ -91,33 +92,44 @@ class CheckResumeTests(unittest.TestCase):
                 dom.feed(html)
                 self.assertEqual(check_resume.has_bold_marker(dom.root.children[0]), expected)
 
-    def test_body_budget_boundary(self):
+    def check_emphasis(self, rows):
         html = make_clean_resume("classic-single").replace("<b>", "").replace("</b>", "")
         anchor = '<p>独立开发「供应链预警工具」：'
-        labels = '<p><b>异常分流：</b>按区域派单</p>' * 10
-        point = '<p><b>巡检：</b><strong>成本下降</strong>，<b>周期缩短</b></p>'
         with tempfile.TemporaryDirectory() as td:
             path = Path(td) / "check.html"
-            for n in (8, 9):
-                path.write_text(html.replace(anchor, labels + point * n + anchor), encoding="utf-8")
-                res = check_resume.check(path, strict=True)
-                self.assertTrue(any(f"含加粗的要点 {n} 条" in m
-                                    for m in (res.passes if n == 8 else res.fails)))
+            path.write_text(html.replace(anchor, rows + anchor), encoding="utf-8")
+            result = check_resume.check(path, strict=True)
+            self.assertEqual(result.fails, [])
+            return result
 
-    def test_strong_bold_budget_is_counted_and_fails_strict(self):
-        html = make_clean_resume("classic-single")
-        extra_bullets = "".join(
-            f"<p>完成指标 {i}：<strong>增长 {i}%</strong></p>" for i in range(1, 10)
+    def test_many_distinct_results_are_only_counted(self):
+        labels = '<p><b>异常分流：</b>按区域派单</p>' * 10
+        rows = "".join(
+            f"<p>重构第 {i} 区的仓库派单流程，<strong>等待时间缩短 {i}%</strong></p>"
+            for i in range(1, 13)
         )
-        html = html.replace(
-            '<p>独立开发「供应链预警工具」：',
-            extra_bullets + '<p>独立开发「供应链预警工具」：',
+        res = self.check_emphasis(labels + rows)
+        self.assertEqual(res.bold_points, 12)
+        self.assertFalse(any("过密" in m or "重复" in m or "上限" in m for m in res.warns))
+
+    def test_few_dense_or_repeated_points_only_warn(self):
+        res = self.check_emphasis(
+            '<p class="plain"><b>仓库分流</b></p>'
+            '<p><b>巡检：</b><strong>建立交接机制并通过跨部门验收</strong></p>'
+            '<p>另有<b>建立交接机制并通过跨部门验收</b></p>'
         )
-        with tempfile.TemporaryDirectory() as td:
-            p = Path(td) / "overflow.html"
-            p.write_text(html, encoding="utf-8")
-            res = check_resume.check(p, strict=True)
-            self.assertTrue(any("超过 8 条上限" in m for m in res.fails), res.fails)
+        self.assertEqual(res.bold_points, 2)
+        for cue in ("整段粗体", "局部过密", "强调重复", "漏突出"):
+            self.assertTrue(any(cue in m for m in res.warns), res.warns)
+        self.assertNotIn("交接机制", str(res.warns))
+
+    def test_multiple_emphases_count_once_and_isolated_number_warns(self):
+        res = self.check_emphasis(
+            '<p>维护<b>「青禾」</b>，<b>建立交接机制</b>，<strong>通过联合验收</strong></p>'
+            '<p>流程耗时减少<b>20%</b></p>'
+        )
+        self.assertEqual(res.bold_points, 2)
+        self.assertTrue(any("仅突出数字" in m for m in res.warns))
 
     def test_formal_title_containing_intern_word_not_flagged(self):
         html = make_clean_resume("classic-single")
@@ -234,6 +246,7 @@ class CheckResumeTests(unittest.TestCase):
             self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
             payload = json.loads(proc.stdout)
             self.assertEqual(payload["tool"], "check_resume.py")
+            self.assertGreater(payload["counts"]["bold_points"], 0)
             self.assertEqual(payload["template"], "classic-single")
             self.assertTrue(payload["strict"])
             self.assertEqual(payload["exit_code"], 0)

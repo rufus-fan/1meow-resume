@@ -12,11 +12,11 @@
 - 工具栏控件与黑/蓝改色按钮
 - @page A4 与打印隐藏 .bar
 - 可编辑块、无外部脚本/样式依赖、无禁用内联样式、无 <ul>/<li>
-- 板块顺序、空板块/乱码拦截、实习/个人项目单列、正文加粗要点预算（≤8）、空 .ctx 行
+- 板块顺序、空板块/乱码拦截、实习/个人项目单列、正文加粗统计与非阻断提醒、空 .ctx 行
 - 早期公司要点条数（≤3）、日期格式、窄栏行长/总结长度与大段 .keep 推页风险提示
 - 模板示例残留、照片路径与页面标题
 
---strict 用于交付前门禁：模板示例残留、未替换标题、超加粗预算、早期公司超 3 条会直接失败；
+--strict 用于交付前门禁：模板示例残留、未替换标题、早期公司超 3 条会直接失败；
 普通模式只提示，方便边写边查。--json 输出不含个人正文的机读摘要，便于可追溯留档。
 
 退出码：0 = 通过（可有警告）；1 = 有必须修复的问题；2 = 用法/文件错误。
@@ -30,8 +30,7 @@ import sys
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-VERSION = "2.0"
-BOLD_LIMIT = 8
+VERSION = "2.1"
 NARROW_TEMPLATES = {"business-blue"}
 NARROW_SUMMARY_CHAR_LIMIT = 160
 NARROW_ROLE_CHAR_LIMIT = 24
@@ -223,7 +222,7 @@ LABEL_PREFIX = re.compile(r"^\s*([^：:\n　]{1,24}?)(?:[：:]|　+)")
 PRODUCT_NAME = re.compile(r"「([^「」\n]{1,24})」")
 RESULT_SIGNAL = re.compile(
     r"(?:^|\s)\d+(?:[.,]\d+)?\s*$|[,，。；;！!？?：:%％↑↓→+＝=]|\d[\d,.]*\s*(?:万|亿|千|元|倍|人|家|单|天|小时|分钟|次|个|款|套|项|秒|年)"
-    r"|提升|提高|降低|下降|缩短|减少|增加|翻倍|减半|翻番|达成|通过验收|突破|节省|节约|实现|达到|超过|落地成功|成功上线|已上线|按时交付|完成交付|顺利交付|扭亏|节支|增收|获奖"
+    r"|提升|提高|降低|下降|缩短|减少|增加|翻倍|减半|翻番|达成|通过.{0,8}验收|获批|投入使用|正式投产|突破|节省|节约|实现|达到|超过|落地成功|成功上线|已上线|按时交付|完成交付|顺利交付|扭亏|节支|增收|获奖"
     r"|(?:增长|覆盖|新增|服务|累计|完成|转化|上线|带来|营收|盈利|创收|降本|提效)\s*[约近超数百千万亿一二三四五六七八九十两\d]"
 )
 
@@ -234,8 +233,8 @@ def is_short_name(text: str) -> bool:
             and not RESULT_SIGNAL.search(text))
 
 
-def has_bold_marker(p_node: Node) -> bool:
-    """Count once if any emphasized text survives removal of structural names."""
+def body_emphasis(p_node: Node) -> Tuple[str, List[str]]:
+    """Return body text and emphasized runs, excluding structural names."""
     parts = []
     mask = []
 
@@ -254,25 +253,37 @@ def has_bold_marker(p_node: Node) -> bool:
 
     visit(p_node)
     text = "".join(parts)
-    if not any(mask):
-        return False
+    chars = list(text)
+
+    def exclude(start, end):
+        chars[start:end] = [" "] * (end - start)
+        mask[start:end] = [False] * (end - start)
+
     prefix = LABEL_PREFIX.match(text)
     if (prefix and is_short_name(prefix[1])
-            and all(mask[i] for i in range(*prefix.span(1)) if not text[i].isspace())):
-        mask[:prefix.end()] = [False] * prefix.end()
+            and (not any(mask[:prefix.end()]) or
+                 all(mask[i] for i in range(*prefix.span(1)) if not text[i].isspace()))):
+        exclude(0, prefix.end())
     elif ("plain" in p_node.classes and is_short_name(text) and "\n" not in text.strip()
-          and all(b for c, b in zip(text, mask) if not c.isspace())):
-        return False
+          and (not any(mask) or all(b for c, b in zip(text, mask) if not c.isspace()))):
+        return "", []
     for match in PRODUCT_NAME.finditer(text):
         if is_short_name(match[1]):
-            mask[match.start():match.end()] = [False] * len(match[0])
-    return any(b and not c.isspace() for c, b in zip(text, mask))
+            exclude(*match.span())
+    marked = "".join(c if b else "\0" for c, b in zip(chars, mask))
+    runs = [part.strip() for part in marked.split("\0") if part.strip()]
+    return "".join(chars).strip(), runs
+
+
+def has_bold_marker(p_node: Node) -> bool:
+    return bool(body_emphasis(p_node)[1])
 
 
 class Result:
     def __init__(self, strict: bool) -> None:
         self.strict = strict
         self.template_id = "unknown"
+        self.bold_points = 0
         self.fails: List[str] = []
         self.warns: List[str] = []
         self.passes: List[str] = []
@@ -291,6 +302,44 @@ class Result:
 
     def ok(self, msg: str) -> None:
         self.passes.append(msg)
+
+
+def review_emphasis(root: Node, result: Result) -> None:
+    seen = {}
+    unmarked = []
+    for index, story in enumerate(root.find_all("div", "story"), 1):
+        has_body = has_emphasis = False
+        for row, p in enumerate(story.children, 1):
+            if p.tag != "p":
+                continue
+            body, runs = body_emphasis(p)
+            has_body |= bool(body)
+            if not runs:
+                continue
+            result.bold_points += 1
+            has_emphasis = True
+            location = f"正文块 {index} 第 {row} 段"
+            total = len(re.sub(r"\s", "", body))
+            marked = len(re.sub(r"\s", "", "".join(runs)))
+            # Local visual cues only. These ratios are not writing targets.
+            if marked == total:
+                result.warn(f"{location}整段粗体，检查能否将背景和解释恢复常规，保留完整贡献")
+            elif marked >= total * 0.65:
+                result.warn(f"{location}局部过密，检查能否缩短强调范围，保留结果及必要口径")
+            for run in runs:
+                key = re.sub(r"\s", "", run).strip("，。；、")
+                if re.fullmatch(r"[+\-\d.,%％万亿倍]+", key):
+                    result.warn(f"{location}可能仅突出数字，请连同指标对象和变化一起复核")
+                if len(key) >= 4:
+                    if key in seen:
+                        result.warn(f"{location}与{seen[key]}强调重复，检查是否仅保留证据更强处")
+                    else:
+                        seen[key] = location
+        if has_body and not has_emphasis:
+            unmarked.append(str(index))
+    if unmarked:
+        result.warn(f"正文块 {'、'.join(unmarked)} 无正文强调，请检查是否漏突出关键贡献，次要内容可保持常规")
+    result.ok(f"含加粗的要点 {result.bold_points} 条（仅统计，不评分）")
 
 
 def detect_template(dom: DOMBuilder, pages: List[Node]) -> str:
@@ -492,22 +541,8 @@ def check(path: Path, strict: bool = False) -> Result:
         if order_names.index("个人项目") < order_names.index("工作经历"):
             r.warn("“个人项目”排在工作经历之前；应放在工作经历之后")
 
-    # 8b. 加粗预算（统计 <b> / <strong> / font-weight，只豁免结构名称）
-    bold_sections = {"个人总结", "工作经历", "关键项目", "项目经历", "实习经历", "个人项目"}
-    bold_points: List[str] = []
-    for name, sec in section_blocks:
-        if name not in bold_sections:
-            continue
-        for story in sec.find_all("div", "story"):
-            for p in story.children:
-                if p.tag != "p":
-                    continue
-                if has_bold_marker(p):
-                    bold_points.append(p.full_text().strip()[:40])
-    if len(bold_points) > BOLD_LIMIT:
-        r.gate(f"含加粗的要点 {len(bold_points)} 条，超过 {BOLD_LIMIT} 条上限；只保留最重要的业务成果/JD 强相关内容")
-    else:
-        r.ok(f"含加粗的要点 {len(bold_points)} 条（上限 {BOLD_LIMIT}）")
+    # 8b. No scoring or gating. Keep extracted text out of reports.
+    review_emphasis(root_scope, r)
 
     # 8c. 空的业务背景/技术栈行
     empty_ctx = [
@@ -683,6 +718,7 @@ def main() -> int:
                 "semantic_verified": False,
             },
             "counts": {
+                "bold_points": r.bold_points,
                 "passes": len(r.passes),
                 "warns": len(r.warns),
                 "fails": len(r.fails),
