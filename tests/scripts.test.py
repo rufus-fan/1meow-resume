@@ -62,6 +62,48 @@ class CheckResumeTests(unittest.TestCase):
                 res = check_resume.check(p, strict=True)
                 self.assertEqual(res.fails, [], f"{tpl} 不应失败: {res.fails}")
 
+    def test_bold_names_and_results(self):
+        cases = {
+            '<p class="plain"><strong>巡检工具</strong></p>': False,
+            '<p><b>异常分流：</b>按区域派单</p>': False,
+            '<p><strong>异常分流</strong>:按区域派单</p>': False,
+            '<p><b>巡检</b>　按区域派单</p>': False,
+            '<p>维护「<b>青<span>禾</span></b>」</p>': False,
+            '<p>维护<b>「青禾」</b></p>': False,
+            '<p><b>异常分流：等待时间缩短</b></p>': True,
+            '<p class="plain"><b>巡检：</b><strong>覆盖 40 家</strong></p>': True,
+            '<p><b>「青禾」<span>新增 20 人</span></b></p>': True,
+            '<p><b>「成本下降」</b></p>': True,
+            '<p><strong>增长 25%：</strong>更新流程</p>': True,
+            '<p><b>订单量 500：</b>复盘</p>': True,
+            '<p class="plain"><strong>按时交付</strong></p>': True,
+            '<p><b>「成功上线」</b></p>': True,
+            '<p class="plain"><b>成本减半</b></p>': True,
+            '<p class="plain"><b>巡检</b><br><b>按时交付</b></p>': True,
+            '<p><b data-role="label">关键贡献</b></p>': True,
+            '<p><b>巡检：</b><span style="font-weight:700">完成验收</span></p>': True,
+            '<p style="font-weight:bold">巡检：完成验收</p>': True,
+            '<p><b>主导</b>流程改造：按区域派单</p>': True,
+        }
+        for html, expected in cases.items():
+            with self.subTest(html=html):
+                dom = check_resume.DOMBuilder()
+                dom.feed(html)
+                self.assertEqual(check_resume.has_bold_marker(dom.root.children[0]), expected)
+
+    def test_body_budget_boundary(self):
+        html = make_clean_resume("classic-single").replace("<b>", "").replace("</b>", "")
+        anchor = '<p>独立开发「供应链预警工具」：'
+        labels = '<p><b>异常分流：</b>按区域派单</p>' * 10
+        point = '<p><b>巡检：</b><strong>成本下降</strong>，<b>周期缩短</b></p>'
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "check.html"
+            for n in (8, 9):
+                path.write_text(html.replace(anchor, labels + point * n + anchor), encoding="utf-8")
+                res = check_resume.check(path, strict=True)
+                self.assertTrue(any(f"含加粗的要点 {n} 条" in m
+                                    for m in (res.passes if n == 8 else res.fails)))
+
     def test_strong_bold_budget_is_counted_and_fails_strict(self):
         html = make_clean_resume("classic-single")
         extra_bullets = "".join(

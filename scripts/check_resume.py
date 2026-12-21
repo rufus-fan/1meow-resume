@@ -12,7 +12,7 @@
 - 工具栏控件与黑/蓝改色按钮
 - @page A4 与打印隐藏 .bar
 - 可编辑块、无外部脚本/样式依赖、无禁用内联样式、无 <ul>/<li>
-- 板块顺序、空板块/乱码拦截、实习/个人项目单列、<b>/<strong> 加粗预算（≤8）、空 .ctx 行
+- 板块顺序、空板块/乱码拦截、实习/个人项目单列、正文加粗要点预算（≤8）、空 .ctx 行
 - 早期公司要点条数（≤3）、日期格式、窄栏行长/总结长度与大段 .keep 推页风险提示
 - 模板示例残留、照片路径与页面标题
 
@@ -218,14 +218,55 @@ def extract_media_blocks(css_text: str, media_query: str) -> List[str]:
     return blocks
 
 
+# Only mask bounded names. Never exempt an entire class, tag or paragraph.
+LABEL_PREFIX = re.compile(r"^\s*([^：:\n　]{1,24}?)(?:[：:]|　+)")
+PRODUCT_NAME = re.compile(r"「([^「」\n]{1,24})」")
+RESULT_SIGNAL = re.compile(
+    r"(?:^|\s)\d+(?:[.,]\d+)?\s*$|[,，。；;！!？?：:%％↑↓→+＝=]|\d[\d,.]*\s*(?:万|亿|千|元|倍|人|家|单|天|小时|分钟|次|个|款|套|项|秒|年)"
+    r"|提升|提高|降低|下降|缩短|减少|增加|翻倍|减半|翻番|达成|通过验收|突破|节省|节约|实现|达到|超过|落地成功|成功上线|已上线|按时交付|完成交付|顺利交付|扭亏|节支|增收|获奖"
+    r"|(?:增长|覆盖|新增|服务|累计|完成|转化|上线|带来|营收|盈利|创收|降本|提效)\s*[约近超数百千万亿一二三四五六七八九十两\d]"
+)
+
+
+def is_short_name(text: str) -> bool:
+    text = text.strip()
+    return (0 < len(text) <= 24 and bool(re.search(r"[A-Za-z一-龥]", text))
+            and not RESULT_SIGNAL.search(text))
+
+
 def has_bold_marker(p_node: Node) -> bool:
-    for node in p_node.find_all():
-        if node.tag in ("b", "strong"):
-            return True
-        st = node.attrs.get("style", "")
-        if re.search(r"font-weight\s*:\s*(?:bold|[6-9]00)", st, re.I):
-            return True
-    return False
+    """Count once if any emphasized text survives removal of structural names."""
+    parts = []
+    mask = []
+
+    def visit(node, bold=False):
+        bold = bold or node.tag in ("b", "strong") or bool(re.search(
+            r"font-weight\s*:\s*(?:bold|[6-9]00)", node.attrs.get("style", ""), re.I))
+        if node.tag == "br":
+            parts.append("\n")
+            mask.append(False)
+        for item in node.contents:
+            if isinstance(item, str):
+                parts.append(item)
+                mask.extend([bold] * len(item))
+            else:
+                visit(item, bold)
+
+    visit(p_node)
+    text = "".join(parts)
+    if not any(mask):
+        return False
+    prefix = LABEL_PREFIX.match(text)
+    if (prefix and is_short_name(prefix[1])
+            and all(mask[i] for i in range(*prefix.span(1)) if not text[i].isspace())):
+        mask[:prefix.end()] = [False] * prefix.end()
+    elif ("plain" in p_node.classes and is_short_name(text) and "\n" not in text.strip()
+          and all(b for c, b in zip(text, mask) if not c.isspace())):
+        return False
+    for match in PRODUCT_NAME.finditer(text):
+        if is_short_name(match[1]):
+            mask[match.start():match.end()] = [False] * len(match[0])
+    return any(b and not c.isspace() for c, b in zip(text, mask))
 
 
 class Result:
@@ -451,7 +492,7 @@ def check(path: Path, strict: bool = False) -> Result:
         if order_names.index("个人项目") < order_names.index("工作经历"):
             r.warn("“个人项目”排在工作经历之前；应放在工作经历之后")
 
-    # 8b. 加粗预算（统计 <b> / <strong> / font-weight，不含 .plain 结构标签）
+    # 8b. 加粗预算（统计 <b> / <strong> / font-weight，只豁免结构名称）
     bold_sections = {"个人总结", "工作经历", "关键项目", "项目经历", "实习经历", "个人项目"}
     bold_points: List[str] = []
     for name, sec in section_blocks:
@@ -459,7 +500,7 @@ def check(path: Path, strict: bool = False) -> Result:
             continue
         for story in sec.find_all("div", "story"):
             for p in story.children:
-                if p.tag != "p" or "plain" in p.classes:
+                if p.tag != "p":
                     continue
                 if has_bold_marker(p):
                     bold_points.append(p.full_text().strip()[:40])
